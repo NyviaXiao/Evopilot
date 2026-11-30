@@ -35,7 +35,8 @@
 - 本地访问：http://127.0.0.1:5173（Vite）或已构建静态页面 http://127.0.0.1:3000；仅回环监听。应用访问令牌已随机生成在被忽略的本地 .env，不记入此文档。
 - 合成数据验收项目 ID：680d8108-bf2a-4885-b038-8c5160f4220d；真实 Job job_86f370754689e0479382a7f8，4 个实际产物已由 API 自动登记，项目明确标识非真实科研结果。截图 screenshots/live-workspace.png。
 - 后台服务：API PID 80348，Vite PID 70460；实际跟踪文件 work/dev-processes.json，日志 work/api.*.log / work/web.*.log。PID 可能随重新启动变化，应先核对跟踪文件和服务状态，不盲目重复启动。
-- Git 初始提交 f31515f；当前实现位于 codex/evopilot-3，最终提交以 git log 为准，无远程推送。
+- Git 初始提交 f31515f；已验证实现提交 1fdc212，位于 codex/evopilot-3；产品补充证据单独文档提交，无远程推送。
+- 已清理本次早期受限取消测试遗留的 6 组明确可识别测试进程树，保留 API/Vite 服务。最终静态首页 HTTP 200；未授权 API HTTP 401；模型 ready=false、hostExecutionEnabled=false。
 
 ## 继续开发 / 外部阻塞
 
