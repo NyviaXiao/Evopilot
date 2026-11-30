@@ -1,0 +1,18 @@
+
+> evopilot@3.0.0 benchmark
+> node --experimental-transform-types benchmarks/run.ts
+
+(node:40656) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+dataset-inspection-validation-and-literature-boundary: PASS
+scientific-boundaries-provenance-and-bounded-io: PASS
+real-synthetic-ld-pca-diversity-plot: PASS
+dataset-artifact-provenance: PASS
+skills-and-cross-session-markdown-memory: PASS
+native-pi-harness-with-explicit-fixture-provider: PASS
+native-write-edit-python-and-artifact-with-fixture-provider: PASS
+job-idempotency-and-cancellation: PASS
+cwd-paths-and-recovered-event-idempotency: PASS
+production-bootstrap-and-invalid-output-reporting: PASS
+api-process-exit-and-independent-worker-recovery: PASS
+authenticated-api-and-fixture-sse: PASS

@@ -1,0 +1,156 @@
+{
+  "recordedAt": "2026-11-30T17:02:33.428Z",
+  "scope": "local real computation + infrastructure fixtures; not live-model scientific E2E",
+  "environment": {
+    "node": "v24.18.0",
+    "platform": "win32",
+    "cpus": 12,
+    "memoryBytes": 34164097024,
+    "freeMemoryBytes": 12028657664,
+    "software": [
+      {
+        "command": "python",
+        "available": true,
+        "version": "Python 3.13.12\r"
+      },
+      {
+        "command": "Rscript",
+        "available": false,
+        "error": "not installed or not on PATH"
+      },
+      {
+        "command": "bcftools",
+        "available": false,
+        "error": "not installed or not on PATH"
+      },
+      {
+        "command": "plink",
+        "available": false,
+        "error": "not installed or not on PATH"
+      },
+      {
+        "command": "parallel",
+        "available": false,
+        "error": "not installed or not on PATH"
+      }
+    ]
+  },
+  "results": [
+    {
+      "name": "dataset-inspection-validation-and-literature-boundary",
+      "file": "tests/scientific.test.ts",
+      "status": "passed",
+      "exitCode": 0,
+      "elapsedMs": 265,
+      "log": "C:\\Users\\xiao\\Desktop\\EvoPilot\\benchmarks\\results\\dataset-inspection-validation-and-literature-boundary.log",
+      "tokens": null
+    },
+    {
+      "name": "scientific-boundaries-provenance-and-bounded-io",
+      "file": "tests/scientific-review.test.ts",
+      "status": "passed",
+      "exitCode": 0,
+      "elapsedMs": 569,
+      "log": "C:\\Users\\xiao\\Desktop\\EvoPilot\\benchmarks\\results\\scientific-boundaries-provenance-and-bounded-io.log",
+      "tokens": null
+    },
+    {
+      "name": "real-synthetic-ld-pca-diversity-plot",
+      "file": "tests/scientific-analysis.test.ts",
+      "status": "passed",
+      "exitCode": 0,
+      "elapsedMs": 924,
+      "log": "C:\\Users\\xiao\\Desktop\\EvoPilot\\benchmarks\\results\\real-synthetic-ld-pca-diversity-plot.log",
+      "tokens": null
+    },
+    {
+      "name": "dataset-artifact-provenance",
+      "file": "tests/scientific-services.test.ts",
+      "status": "passed",
+      "exitCode": 0,
+      "elapsedMs": 329,
+      "log": "C:\\Users\\xiao\\Desktop\\EvoPilot\\benchmarks\\results\\dataset-artifact-provenance.log",
+      "tokens": null
+    },
+    {
+      "name": "skills-and-cross-session-markdown-memory",
+      "file": "tests/agent-resources.test.ts",
+      "status": "passed",
+      "exitCode": 0,
+      "elapsedMs": 205,
+      "log": "C:\\Users\\xiao\\Desktop\\EvoPilot\\benchmarks\\results\\skills-and-cross-session-markdown-memory.log",
+      "tokens": null
+    },
+    {
+      "name": "native-pi-harness-with-explicit-fixture-provider",
+      "file": "tests/agent-runtime.test.ts",
+      "status": "passed",
+      "exitCode": 0,
+      "elapsedMs": 639,
+      "log": "C:\\Users\\xiao\\Desktop\\EvoPilot\\benchmarks\\results\\native-pi-harness-with-explicit-fixture-provider.log",
+      "tokens": null
+    },
+    {
+      "name": "native-write-edit-python-and-artifact-with-fixture-provider",
+      "file": "tests/native-coding.test.ts",
+      "status": "passed",
+      "exitCode": 0,
+      "elapsedMs": 6532,
+      "log": "C:\\Users\\xiao\\Desktop\\EvoPilot\\benchmarks\\results\\native-write-edit-python-and-artifact-with-fixture-provider.log",
+      "tokens": null
+    },
+    {
+      "name": "job-idempotency-and-cancellation",
+      "file": "tests/execution-service.test.ts",
+      "status": "passed",
+      "exitCode": 0,
+      "elapsedMs": 6604,
+      "log": "C:\\Users\\xiao\\Desktop\\EvoPilot\\benchmarks\\results\\job-idempotency-and-cancellation.log",
+      "tokens": null
+    },
+    {
+      "name": "cwd-paths-and-recovered-event-idempotency",
+      "file": "tests/execution-paths.test.ts",
+      "status": "passed",
+      "exitCode": 0,
+      "elapsedMs": 3518,
+      "log": "C:\\Users\\xiao\\Desktop\\EvoPilot\\benchmarks\\results\\cwd-paths-and-recovered-event-idempotency.log",
+      "tokens": null
+    },
+    {
+      "name": "production-bootstrap-and-invalid-output-reporting",
+      "file": "tests/bootstrap.test.ts",
+      "status": "passed",
+      "exitCode": 0,
+      "elapsedMs": 6087,
+      "log": "C:\\Users\\xiao\\Desktop\\EvoPilot\\benchmarks\\results\\production-bootstrap-and-invalid-output-reporting.log",
+      "tokens": null
+    },
+    {
+      "name": "api-process-exit-and-independent-worker-recovery",
+      "file": "tests/recovery.test.ts",
+      "status": "passed",
+      "exitCode": 0,
+      "elapsedMs": 4006,
+      "log": "C:\\Users\\xiao\\Desktop\\EvoPilot\\benchmarks\\results\\api-process-exit-and-independent-worker-recovery.log",
+      "tokens": null
+    },
+    {
+      "name": "authenticated-api-and-fixture-sse",
+      "file": "tests/api.test.ts",
+      "status": "passed",
+      "exitCode": 0,
+      "elapsedMs": 571,
+      "log": "C:\\Users\\xiao\\Desktop\\EvoPilot\\benchmarks\\results\\authenticated-api-and-fixture-sse.log",
+      "tokens": null
+    }
+  ],
+  "pending": [
+    "live model autonomous code generation",
+    "live-model Pi parking/signal across a full agent restart",
+    "real model child conversation literature research",
+    "Linux enforced CPU/memory/filesystem/network limits",
+    "GNU Parallel --joblog/resume with installed binary"
+  ],
+  "tokenMeasurement": "unavailable for live provider: no configured credentials"
+}

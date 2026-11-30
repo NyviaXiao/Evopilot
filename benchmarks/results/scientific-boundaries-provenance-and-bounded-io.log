@@ -1,0 +1,16 @@
+(node:66892) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ inspection limits reject an oversized single VCF header line before accumulating it (32.2315ms)
+✔ VCF inspection stops counting bytes after the complete sample header (12.0574ms)
+✔ JSON validation refuses documents above its memory bound (19.8902ms)
+✔ dataset identities and artifact input fingerprints use content hashes (203.1184ms)
+✔ full-text response reads stop at the documented byte bound (15.72ms)
+✔ search responses above the byte bound are rejected (3.5193ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 448.8451

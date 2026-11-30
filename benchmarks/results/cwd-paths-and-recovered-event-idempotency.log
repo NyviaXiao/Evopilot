@@ -1,0 +1,12 @@
+(node:69772) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ declared relative inputs and outputs use the job cwd while staying inside its project (1987.8108ms)
+✔ recovered native assistant events are idempotent by project session and native entry identity (1312.9866ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3454.8674

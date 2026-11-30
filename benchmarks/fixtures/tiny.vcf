@@ -1,0 +1,12 @@
+##fileformat=VCFv4.2
+##source=EvoPilot-synthetic-test-fixture-not-real-research-data
+##contig=<ID=1,length=1000000>
+#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO	FORMAT	A1	A2	A3	B1	B2	B3
+1	100	rs1	A	G	60	PASS	.	GT	0/0	0/0	0/1	1/1	1/1	0/1
+1	200	rs2	C	T	60	PASS	.	GT	0/0	0/1	0/0	1/1	0/1	1/1
+1	300	rs3	G	A	60	PASS	.	GT	0/1	0/0	0/0	0/1	1/1	1/1
+1	400	rs4	T	C	60	PASS	.	GT	0/0	0/1	1/1	0/1	0/0	1/1
+1	500	rs5	A	C	60	PASS	.	GT	0/1	0/1	0/0	1/1	0/1	0/0
+1	600	rs6	C	G	60	PASS	.	GT	1/1	0/0	0/1	0/0	0/1	1/1
+1	700	rs7	G	T	60	PASS	.	GT	0/0	0/0	0/1	0/1	0/1	1/1
+1	800	rs8	A	T	60	PASS	.	GT	0/1	1/1	0/0	1/1	0/0	0/1

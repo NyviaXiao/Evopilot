@@ -1,0 +1,15 @@
+(node:36972) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ runtime readiness explains missing model configuration without opening a model session (4.2344ms)
+✔ runtime persists a session and runs it through Pi Durable with a configured provider (77.6546ms)
+✔ concurrent session opens share one Pi Durable harness (24.8284ms)
+✔ a parked job wait is signaled by Pi Durable after the runtime reopens (97.4175ms)
+✔ Pi child conversations run a profile and native reset starts a fresh context (60.6119ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 580.516

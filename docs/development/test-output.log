@@ -1,0 +1,80 @@
+
+> evopilot@3.0.0 test
+> node --experimental-transform-types --test tests/*.test.ts
+
+(node:79088) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ skill discovery lists descriptions and loads full skill content on demand (109.37ms)
+✔ skill resource loading stays within its selected skill directory (13.1878ms)
+✔ memory saves as Markdown and search returns only matching lines (8.9091ms)
+(node:83436) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ runtime readiness explains missing model configuration without opening a model session (17.4707ms)
+✔ runtime persists a session and runs it through Pi Durable with a configured provider (220.3539ms)
+✔ concurrent session opens share one Pi Durable harness (409.3023ms)
+✔ a parked job wait is signaled by Pi Durable after the runtime reopens (487.3846ms)
+✔ Pi child conversations run a profile and native reset starts a fresh context (717.3458ms)
+(node:51416) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ API requires bearer auth and creates persistent projects and sessions (252.4954ms)
+✔ chat is streamed over authenticated SSE and user messages enter history (38.3761ms)
+✔ project resources, job actions, memory, skills, evidence, traces, and context controls are exposed (32.1509ms)
+✔ dataset registration inspects workspace files and blocks paths outside the project (42.6676ms)
+✔ artifact previews are bounded to the project workspace and use safe headers (39.4913ms)
+✔ project event SSE replays persisted events and requires bearer authorization (71.1838ms)
+(node:73208) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ production bootstrap connects persistent API resources without silently enabling host execution or fake inference (1809.5997ms)
+✔ successful process with missing output reports validation failure and still delivers completion (1201.294ms)
+✔ explicitly disabled model cannot inherit ambient provider configuration (421.6758ms)
+(node:82496) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ browser connects, creates a study, streams a real API event, and displays project data (4317.1439ms)
+(node:50872) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ declared relative inputs and outputs use the job cwd while staying inside its project (1732.0824ms)
+✔ recovered native assistant events are idempotent by project session and native entry identity (1382.4103ms)
+(node:66140) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ registry persists scientific records and research state in SQLite (1217.3087ms)
+✔ workspace resolution rejects symlink traversal outside the real workspace (8.6346ms)
+(node:55668) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ detached job is idempotent, survives service restart, and stores logs and receipt (1442.2567ms)
+✔ CPU allocation rejects work beyond the host budget and memory requests fail explicitly (1869.5212ms)
+✔ cancellation stops the job process tree and writes a cancelled receipt (1005.4685ms)
+(node:83592) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ explicit fixture provider drives real Pi write/edit/bash Python execution and hashed artifact registration (3903.5606ms)
+(node:59012) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ running computation survives the submitting API process exiting; outputs are registered after recovery (3233.6334ms)
+(node:87472) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ synthetic VCF produces real LD-pruned PCA coordinates, diversity and SVG (1876.9188ms)
+(node:52732) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ inspection limits reject an oversized single VCF header line before accumulating it (118.1349ms)
+✔ VCF inspection stops counting bytes after the complete sample header (82.9425ms)
+✔ JSON validation refuses documents above its memory bound (26.5019ms)
+✔ dataset identities and artifact input fingerprints use content hashes (1481.4384ms)
+✔ full-text response reads stop at the documented byte bound (22.5391ms)
+✔ search responses above the byte bound are rejected (4.2552ms)
+(node:11612) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ scientific services register real data/output hashes and reject outside project paths (902.6564ms)
+(node:83916) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ bounded VCF inspection preserves unknown build and reports actual sample names (36.5417ms)
+✔ PLINK inspection checks all companion files (15.172ms)
+✔ validation reports nonempty output but does not claim scientific correctness (11.4234ms)
+✔ environment reports real Node version and missing software explicitly (39.6735ms)
+✔ Europe PMC network boundary checks status and keeps source identifiers (34.4814ms)
+ℹ tests 40
+ℹ suites 0
+ℹ pass 40
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5521.696

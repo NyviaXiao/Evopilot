@@ -1,0 +1,13 @@
+(node:60928) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ detached job is idempotent, survives service restart, and stores logs and receipt (1943.709ms)
+✔ CPU allocation rejects work beyond the host budget and memory requests fail explicitly (2197.5127ms)
+✔ cancellation stops the job process tree and writes a cancelled receipt (2263.1024ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6544.6495

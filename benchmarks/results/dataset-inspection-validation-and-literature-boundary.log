@@ -1,0 +1,15 @@
+(node:75420) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ bounded VCF inspection preserves unknown build and reports actual sample names (7.6263ms)
+✔ PLINK inspection checks all companion files (2.8289ms)
+✔ validation reports nonempty output but does not claim scientific correctness (2.0929ms)
+✔ environment reports real Node version and missing software explicitly (30.1747ms)
+✔ Europe PMC network boundary checks status and keeps source identifiers (29.1948ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 201.9424

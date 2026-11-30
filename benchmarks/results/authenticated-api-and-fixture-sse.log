@@ -1,0 +1,16 @@
+(node:33016) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ API requires bearer auth and creates persistent projects and sessions (129.1326ms)
+✔ chat is streamed over authenticated SSE and user messages enter history (22.9446ms)
+✔ project resources, job actions, memory, skills, evidence, traces, and context controls are exposed (19.0279ms)
+✔ dataset registration inspects workspace files and blocks paths outside the project (19.4038ms)
+✔ artifact previews are bounded to the project workspace and use safe headers (29.4712ms)
+✔ project event SSE replays persisted events and requires bearer authorization (61.9977ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 508.1253

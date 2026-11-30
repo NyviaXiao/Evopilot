@@ -1,0 +1,13 @@
+
+> evopilot@3.0.0 build
+> tsc --noEmit && vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 30 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.47 kB │ gzip:  0.33 kB
+dist/assets/index-DBrXKBHK.css   25.60 kB │ gzip:  6.19 kB
+dist/assets/index-Dqq0w2J2.js   252.00 kB │ gzip: 77.78 kB
+✓ built in 600ms
