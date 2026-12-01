@@ -5,6 +5,8 @@ import path from 'node:path';
 import Fastify, { type FastifyInstance } from 'fastify';
 import type { AgentEvent, AgentServices, Artifact, Dataset, Evidence, ExecutionSpec, Job, Project, Session } from '../contracts/index.ts';
 import { resolveWorkspacePath } from '../scientific/workspace.ts';
+import {registerDeepApi,type DeepApi} from './deep.ts';
+import {publicEvent} from './projection.ts';
 
 export interface AppRegistry {
   listProjects(): Project[];
@@ -39,6 +41,7 @@ export interface AgentRuntime {
     sessionId: string;
     conversationId: string;
     prompt: string;
+    requestId?:string;
     onEvent(event: { type: string; data: unknown }): void;
   }): Promise<{ requestId: string; answer: string }>;
   contextControl(input: { conversationId: string; action: 'compact' | 'reset' }): Promise<void>;
@@ -53,6 +56,7 @@ export interface AppServices extends AgentServices {
 }
 
 export interface AppDependencies {
+  deep?:DeepApi;
   apiToken: string;
   registry: AppRegistry;
   services: AppServices;
@@ -69,7 +73,7 @@ const sessionBody = {
 };
 const chatBody = {
   type: 'object', required: ['message'], additionalProperties: false,
-  properties: { message: { type: 'string', minLength: 1, maxLength: 20000 } }
+  properties: { message: { type: 'string', minLength: 1, maxLength: 20000 },requestId:{type:'string',minLength:1,maxLength:128} }
 };
 const memoryBody = {
   type: 'object', required: ['content'], additionalProperties: false,
@@ -99,6 +103,8 @@ const jobBody = {
     outputs: { type: 'array', items: { type: 'string' } },
     inputs: { type: 'array', items: { type: 'string' } },
     parameters: { type: 'object', additionalProperties: true },
+    environment:{type:'object',additionalProperties:{type:'string'}},
+    approvalId:{type:'string',minLength:1},
     sessionId: { type: 'string' }
   }
 };
@@ -131,8 +137,9 @@ export function createApp(dependencies: AppDependencies): FastifyInstance {
     return reply.code(201).send(dependencies.registry.createSession(request.params.projectId, title));
   });
 
-  app.get<{ Params: { sessionId: string } }>('/api/sessions/:sessionId', async (request, reply) => {
+  app.get<{ Params: { sessionId: string }; Querystring:{cursor?:string} }>('/api/sessions/:sessionId', async (request, reply) => {
     const session = dependencies.registry.getSession(request.params.sessionId);
+    if(session.conversationId&&dependencies.deep){const history=await dependencies.deep.history(session.conversationId,request.query.cursor);return {session,project:dependencies.registry.getProject(session.projectId),...history};}
     const events = dependencies.registry.listEvents(session.projectId).filter(event => event.sessionId === session.id);
     const nativeEntries = new Set<string>();
     const messages = events
@@ -146,7 +153,7 @@ export function createApp(dependencies: AppDependencies): FastifyInstance {
     return reply.send({ session, project: dependencies.registry.getProject(session.projectId), messages });
   });
 
-  app.post<{ Params: { sessionId: string }; Body: { message: string } }>('/api/sessions/:sessionId/chat', { schema: { body: chatBody } }, async (request, reply) => {
+  app.post<{ Params: { sessionId: string }; Body: { message: string;requestId?:string } }>('/api/sessions/:sessionId/chat', { schema: { body: chatBody } }, async (request, reply) => {
     const session = dependencies.registry.getSession(request.params.sessionId);
     const prompt = request.body.message.trim();
     if (!prompt) return reply.code(400).send({ error: 'Message cannot be empty.' });
@@ -178,6 +185,7 @@ export function createApp(dependencies: AppDependencies): FastifyInstance {
       sessionId: session.id,
       conversationId,
       prompt,
+      requestId:request.body.requestId,
       onEvent(event) {
         if (event.type === 'chat.message') {
           const data = event.data as { role?: string; nativeEntryId?: string };
@@ -302,9 +310,9 @@ export function createApp(dependencies: AppDependencies): FastifyInstance {
     if (!query) return reply.code(400).send({ error: 'A paper search query is required.' });
     return dependencies.services.searchPapers(request.params.projectId, query);
   });
-  app.get<{ Params: { projectId: string; paperId: string } }>('/api/projects/:projectId/papers/:paperId', async request => {
+  app.get<{ Params: { projectId: string; paperId: string };Querystring:{section?:string;reference_id?:string} }>('/api/projects/:projectId/papers/:paperId',{schema:{querystring:{type:'object',additionalProperties:false,properties:{section:{type:'string',minLength:1,maxLength:200},reference_id:{type:'string',minLength:1,maxLength:100}}}}},async request => {
     dependencies.registry.getProject(request.params.projectId);
-    return dependencies.services.readPaper(request.params.projectId, request.params.paperId);
+    return dependencies.services.readPaper(request.params.projectId, request.params.paperId,{section:request.query.section,referenceId:request.query.reference_id});
   });
 
   app.get<{ Params: { projectId: string } }>('/api/projects/:projectId/skills', async request => {
@@ -343,7 +351,7 @@ export function createApp(dependencies: AppDependencies): FastifyInstance {
     const session = dependencies.registry.getSession(request.params.sessionId);
     const afterId = request.query.after === undefined ? undefined : Number(request.query.after);
     if (afterId !== undefined && (!Number.isInteger(afterId) || afterId < 0)) return reply.code(400).send({ error: 'after must be a non-negative event id.' });
-    return dependencies.registry.listEvents(session.projectId, afterId).filter(event => event.sessionId === session.id);
+    return dependencies.registry.listEvents(session.projectId, afterId).filter(event => event.sessionId === session.id).map(publicEvent);
   });
   app.get<{ Params: { projectId: string }; Querystring: { after?: string } }>('/api/projects/:projectId/events', async (request, reply) => {
     const projectId = request.params.projectId;
@@ -372,7 +380,7 @@ export function createApp(dependencies: AppDependencies): FastifyInstance {
             : undefined;
           if (nativeEntryId && nativeMessages.has(nativeEntryId)) continue;
           if (nativeEntryId) nativeMessages.add(nativeEntryId);
-          stream.write(`id: ${event.id}\nevent: project\ndata: ${JSON.stringify(event)}\n\n`);
+          stream.write(`id: ${event.id}\nevent: project\ndata: ${JSON.stringify(publicEvent(event))}\n\n`);
         }
       } catch (error) {
         const message = error instanceof Error ? error.message.replaceAll(dependencies.apiToken, '[redacted]') : 'Unable to read project events.';
@@ -390,5 +398,6 @@ export function createApp(dependencies: AppDependencies): FastifyInstance {
     return reply;
   });
 
+  if(dependencies.deep)registerDeepApi(app,dependencies.registry,dependencies.deep);
   return app;
 }

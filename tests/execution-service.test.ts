@@ -10,7 +10,7 @@ import { Registry } from '../scientific/registry.ts';
 import type { ExecutionSpec, Job } from '../contracts/index.ts';
 
 const tempDirs: string[] = [];
-const cleanups: Array<() => void> = [];
+const cleanups: Array<() => void | Promise<void>> = [];
 
 async function tempDir() {
   const dir = await mkdtemp(path.join(os.tmpdir(), 'evopilot-execution-'));
@@ -30,8 +30,8 @@ async function waitForJob(service: ExecutionService, id: string) {
 }
 
 afterEach(async () => {
-  for (const cleanup of cleanups.splice(0).reverse()) cleanup();
-  await Promise.all(tempDirs.splice(0).map((dir) => rm(dir, { recursive: true, force: true })));
+  for (const cleanup of cleanups.splice(0).reverse()) await cleanup();
+  await Promise.all(tempDirs.splice(0).map((dir) => rm(dir, { recursive: true, force: true,maxRetries:10,retryDelay:100 })));
 });
 
 test('detached job is idempotent, survives service restart, and stores logs and receipt', async () => {
@@ -64,7 +64,7 @@ test('detached job is idempotent, survives service restart, and stores logs and 
   assert.equal(receipt.exitCode, 0);
   assert.equal(await readFile(counterPath, 'utf8'), 'x');
 
-  service.close();
+  await service.close();
   const reopenedRegistry = new Registry(dir);
   cleanups.push(() => reopenedRegistry.close());
   const delivered: number[] = [];

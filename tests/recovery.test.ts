@@ -32,5 +32,5 @@ test('running computation survives the submitting API process exiting; outputs a
  assert.equal(registry.listArtifacts(project.id).length,1);assert.equal(registry.listArtifacts(project.id)[0].jobId,original.id);
  assert.equal(delivered.length,1);assert.equal(registry.getPendingOutbox().length,0);
  assert.equal((await service.submit(original.spec)).id,original.id);assert.equal(registry.listJobs(project.id).length,1);
- }finally{service.close();registry.close();await rm(dir,{recursive:true});}
+ }finally{await service.close();registry.close();await rm(dir,{recursive:true,maxRetries:10,retryDelay:100});}
 });

@@ -1,0 +1,14 @@
+# Server-owned configuration; no model credentials in this file.
+contextReserveTokens: 4096
+maxConcurrentSubagents: 3
+execution:
+  mode: disabled
+  sharedReadOnlyRoots: []
+# Optional hybrid memory retrieval. Omit this block for keyword-only search.
+# Selected memory text is sent to OpenAI when embedding is enabled; keep API keys in server environment variables.
+# memory:
+#   embeddings:
+#     provider: openai
+#     model: text-embedding-3-small
+# Optional model: {provider: openai, modelId: ...}
+# Optional subagentProfiles: use the actual SubagentProfile fields documented in agent/subagents.ts.

@@ -1,0 +1,30 @@
+# Scientific skills and evidence implementation
+
+Reviewed 2026-12-01; updated 2026-12-02. Domain skills remain progressively loaded by the existing Pi-compatible skill loader. Source-derived method guidance, independently written helpers, and scientific execution are recorded separately.
+
+## Skills
+
+| Local skill | Upstream material | Preserved capability and local boundary |
+|---|---|---|
+| `skills/genotype-qc` | GPTomics/bioSkills `population-genetics/plink-basics/SKILL.md`, commit `d91ed3d`, MIT | PLINK version differences, allele bookkeeping, staged QC, and threshold caveats. Commands are rewritten; no upstream script or dataset is copied. |
+| `skills/population-structure` | ClawBio `skills/claw-ancestry-pca/SKILL.md`, commit `718bcf9b0471c1b255f63974fb62175bd70c88cb`, MIT | PCA workflow and interpretation; reference permissions and build compatibility remain explicit. No ClawBio runner or reference panel is bundled. |
+| `skills/population-history-gene-flow` | GPTomics/bioSkills `population-genetics/population-structure/SKILL.md` and `usage-guide.md`, commit `d91ed3d`, MIT | Practical f3/f4/D, block-jackknife, qpAdm/graph method selection, and FST aggregation advice. This is adapted domain content, not a new runtime pipeline. |
+| `skills/genetic-diversity-selection` | GPTomics/bioSkills `population-genetics/scikit-allel-analysis/SKILL.md`, commit `d91ed3d`, MIT | scikit-allel data model, pi/theta/Tajima-D window summaries, FST ratio-of-sums, and phased-haplotype selection-scan requirements. The bundled helper composes documented package calls and adds local I/O; it is not an upstream executable port. |
+| `skills/archaic-introgression` | browning-lab/sprime commit `5ff0e15c8bb1993c94a0d28dd166251b1be31bbe`, Apache-2.0; Browning et al. 2018 | Method and input guidance plus a new Bash wrapper for an installed SPrime jar. No jar/data copied; the wrapper is not a validated calling pipeline. |
+| `skills/local-ancestry` | bcm-uga/Loter v1.0.1, commit `5c913544c3e62f4ab553fe9ca4d777e86943f22b`, MIT | Two-source phased matrix workflow and a new helper calling `loter_smooth`, with explicit diploid and phase-correction scope. |
+| `skills/admixture-dating` | Chintalapati et al. 2022, eLife 11:e77625, Creative Commons Attribution; DATES software license not verified | Method-level DATES guidance on covariance decay, ancient data, and pulse-model limits. No DATES software, command template, or code is included. |
+| `skills/population-simulation` | msprime 1.4.4, commit `56490cd833b7d721377dfeb560b4768029e75a66`, GPL-3.0 | A new, small synthetic pulse-admixture helper using msprime's public API. It is a runnable example, not a model-grid benchmark. |
+| `skills/statistical-reporting` | Original EvoPilot guidance; official NumPy/SciPy/scikit-learn interfaces linked in skill-local sources | Independent resampling units, permutation design, GMM/BMM distinction and auditable reporting. A new NumPy helper computes an equally weighted block mean and percentile bootstrap interval; it is not a pooled genomic estimator. |
+| `skills/demographic-inference` | Demes specification commit `ea38d43c618c367a7e09c714ed88ae4a5eb5bd62`, MIT; fastsimcoal2 official v2.8 manual; Relate official v1.2.4 docs and cited method papers | Substantive SFS and linked-genealogy inference design, identifiability, uncertainty, model comparison, calibration, and reporting guidance. It ships no fitting software. Relate is academic-use licensed and the exact license document could not be fetched; fastsimcoal2 redistribution license was not verified. |
+
+Skill-specific source links and license copies live under each skill's `references/`. Full review history and exclusions are in `skills/SOURCES.md`.
+
+Coverage is deliberately bounded. Demographic inference now has method guidance for SFS and linked genealogies but no parameter-fitting runtime; Demes represents a model, not an inference. Relate redistribution is limited by academic-use terms whose linked license file could not be fetched, and fastsimcoal2 redistribution licensing remains unverified. SPrime has an invocation wrapper, but there is no S* implementation and the SPrime path is not a validated ancient-introgression pipeline. Loter covers two-source diploid phased matrices; RFMix and multi-source phase correction are not migrated. DATES has a method guide only because the implementation license could not be verified. msprime covers one synthetic pulse model; there is no SLiM migration or broad benchmark grid. None of these skills claims biological validation. The population-history guide treats f/D as one evidence class and states their limits; it is not a standalone archaic-introgression pipeline.
+
+The statistical helper was actually run with four explicitly synthetic independent-block values (1, 2, 3, 4), NumPy 2.5.3, 200 resamples and seed 20261202. It returned the expected mean 2.5, an interval containing that mean, and input hash/parameters in `work/statistical-smoke/result.json`. This checks the helper's execution and record, not genomic independence or biological inference. No Gaussian/beta-mixture analysis or permutation experiment was run.
+
+## Literature reads
+
+`scientific/literature.ts` keeps Europe PMC as the source and retains source IDs, DOI, URL, authors, date, journal, volume/issue/pages, publication type, PMID/PMCID, and open-access flag when returned by the API. Search responses remain byte-bounded. `readPaper` accepts `MED:<id>` for a metadata/abstract record and `PMC:<id>` only for Europe PMC's available open full-text XML.
+
+For a PMC record, an optional `PaperReadSelection` can target a section by exact title or XML `id`, or a reference by exact XML `id`; the returned record carries a source URL and location object. The Agent tool and HTTP route pass these selectors through the existing scientific service. Whole-text reads remain capped at 120,000 bytes. Missing selectors, restricted full text, HTTP failures, and truncation remain explicit. The reader does not synthesize citations or claim a selected excerpt covers the full source.

@@ -54,17 +54,18 @@ export async function streamProjectEvents(
   onEvent: (event: Record<string, unknown>) => void,
   lastEventId = 0
 ): Promise<void> {
-  const headers = new Headers({ authorization: `Bearer ${token}` });
-  if (lastEventId) headers.set('last-event-id', String(lastEventId));
-  const response = await fetch(`/api/projects/${encodeURIComponent(projectId)}/events`, {
-    headers, signal
-  });
-  if (!response.ok) {
-    const body = await response.json() as { error?: string };
-    throw new Error(body.error ?? `Request failed (${response.status}).`);
+  let cursor=lastEventId,backoff=500;
+  while(!signal.aborted){
+    try{
+      const headers=new Headers({authorization:`Bearer ${token}`});if(cursor)headers.set('last-event-id',String(cursor));
+      const response=await fetch(`/api/projects/${encodeURIComponent(projectId)}/events`,{headers,signal});
+      if(response.status<500&&!response.ok){const body=await response.json() as {error?:string};throw new Error(body.error??`Request failed (${response.status})`);}
+      if(response.ok){if(!response.body)throw new Error('The server did not provide an event stream.');backoff=500;await consumeEventStream(response,event=>{if(typeof event.id==='number')cursor=Math.max(cursor,event.id);onEvent(event);});}
+    }catch(error){if(signal.aborted)return;if(!(error instanceof TypeError))throw error;}
+    if(signal.aborted)return;
+    await new Promise<void>(resolve=>{const abort=()=>{clearTimeout(timer);resolve();};const timer=setTimeout(()=>{signal.removeEventListener('abort',abort);resolve();},backoff);signal.addEventListener('abort',abort,{once:true});});
+    backoff=Math.min(backoff*2,5000);
   }
-  if (!response.body) throw new Error('The server did not provide an event stream.');
-  await consumeEventStream(response, onEvent);
 }
 
 async function consumeEventStream(response: Response, onEvent: (event: Record<string, unknown>) => void) {

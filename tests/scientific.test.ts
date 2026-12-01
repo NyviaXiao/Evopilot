@@ -29,7 +29,7 @@ test('validation reports nonempty output but does not claim scientific correctne
  }finally{await rm(dir,{recursive:true});}
 });
 test('environment reports real Node version and missing software explicitly',async()=>{
- const result=await inspectEnvironment(); assert.equal(result.node,process.version); assert.equal(typeof result.cpus,'number');
+ const result=await inspectEnvironment(); assert.equal(result.hostEnvironment.node,process.version); assert.equal(typeof result.hostEnvironment.cpus,'number');assert.equal(result.executionEnvironment.softwareVersions,'not_measured');
 });
 test('Europe PMC network boundary checks status and keeps source identifiers', async()=>{
  const fetcher=async(input: string|URL)=>{

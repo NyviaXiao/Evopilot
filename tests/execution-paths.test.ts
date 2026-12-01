@@ -15,7 +15,7 @@ test('declared relative inputs and outputs use the job cwd while staying inside 
  const deadline=Date.now()+10000;while(!service.get(job.id).finishedAt&&Date.now()<deadline)await delay(25);
  assert.equal(job.spec.inputs![0],join(cwd,'input.txt'));assert.equal(job.spec.outputs![0],join(cwd,'result.txt'));
  await scientific.registerJobOutputs(service.get(job.id));assert.equal(registry.listArtifacts(project.id)[0].path,join(cwd,'result.txt'));
- }finally{service.close();registry.close();await rm(dir,{recursive:true,force:true,maxRetries:10,retryDelay:100});}
+ }finally{await service.close();registry.close();await rm(dir,{recursive:true,force:true,maxRetries:10,retryDelay:100});}
 });
 test('recovered native assistant events are idempotent by project session and native entry identity',async()=>{
  const dir=await mkdtemp(join(tmpdir(),'evopilot-native-events-'));const registry=new Registry(dir);const project=registry.createProject('Recovered events');const session=registry.createSession(project.id,'Recovered');

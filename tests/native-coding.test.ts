@@ -26,5 +26,5 @@ test('explicit fixture provider drives real Pi write/edit/bash Python execution 
  assert.match(await readFile(join(project.workspace,'scripts/analysis.py'),'utf8'),/value = 2/);
  assert.equal(JSON.parse(await readFile(join(project.workspace,'native-result.json'),'utf8')).computed,2);
  const artifact=await services.registerArtifact(project.id,'native-result.json');assert.equal(artifact.sha256.length,64);assert.equal(artifact.validation,'file_integrity_passed');
- }finally{await runtime.close();execution.close();registry.close();await rm(dir,{recursive:true});}
+ }finally{await runtime.close();await execution.close();registry.close();await rm(dir,{recursive:true,maxRetries:10,retryDelay:100});}
 });

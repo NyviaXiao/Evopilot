@@ -1,12 +1,13 @@
-import { open, stat, readFile } from 'node:fs/promises';
+import { open, stat, readFile, mkdtemp, rm } from 'node:fs/promises';
 import { extname, basename } from 'node:path';
-import { cpus, totalmem, freemem, platform } from 'node:os';
+import { cpus, totalmem, freemem, platform, tmpdir } from 'node:os';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { createReadStream } from 'node:fs';
 import { createGunzip } from 'node:zlib';
 import { createInterface } from 'node:readline';
 import { Transform } from 'node:stream';
+import { join } from 'node:path';
 
 const exec = promisify(execFile);
 const MAX_PREVIEW=64*1024;
@@ -58,6 +59,10 @@ export async function inspectDataset(path: string): Promise<Record<string,any>> 
   for await(const row of bim)if(row.trim())variants++;
   if(bedInfo.size!==3+Math.ceil(sampleCount/4)*variants) throw new Error('PLINK BED dimensions do not match FAM/BIM');
   Object.assign(result,{format:'PLINK',sampleCount,samples,variantCount:variants,companions:{bed:bedInfo.size,bim:bimInfo.size,fam:famInfo.size}});
+ } else if(/\.(pgen|pvar(?:\.zst)?|psam)$/i.test(path)) {
+  const prefix=path.replace(/\.(pgen|pvar(?:\.zst)?|psam)$/i,'');
+  const pgenInfo=await inspectPgen(prefix);
+  Object.assign(result,pgenInfo);
  } else if(/\.bcf$/i.test(path)) {
   const {stdout}=await exec('bcftools',['view','-h',path],{timeout:5000,maxBuffer:1024*1024});
   const header=stdout.split('\n').find(line=>line.startsWith('#CHROM\t'));
@@ -77,16 +82,75 @@ export async function validateResult(path: string) {
  if(!info.isFile())errors.push('Output is not a regular file');
  if(info.size===0)errors.push('Output is empty');
  if(info.size>MAX_JSON_RESULT && /\.json$/i.test(path)) throw new Error('JSON result exceeds 16 MiB validation limit');
- if(info.size>0 && /\.json$/i.test(path)) JSON.parse(await readFile(path,'utf8'));
- if(info.size>0 && /\.vcf(\.gz)?$/i.test(path)) await inspectDataset(path);
+ if(info.size>0 && /\.json$/i.test(path)) {
+  try { JSON.parse(await readFile(path,'utf8')); }
+  catch(error) {
+   if(!(error instanceof SyntaxError)) throw error;
+   errors.push(`Invalid JSON: ${error.message}`);
+  }
+ }
+ if(info.size>0 && /\.(vcf(\.gz)?|bcf|bed|bim|fam|pgen|pvar(\.zst)?|psam)$/i.test(path)) await inspectDataset(path);
  return {valid:errors.length===0,errors,sizeBytes:info.size,level:'file_integrity',scientificConclusion:'not_assessed'};
 }
 
 export async function inspectEnvironment() {
- const programs=[['python',['--version']],['Rscript',['--version']],['bcftools',['--version']],['plink',['--version']],['parallel',['--version']]] as const;
+ const programs=[['python',['--version']],['python3',['--version']],['Rscript',['--version']],['bcftools',['--version']],['plink',['--version']],['plink2',['--version']],['parallel',['--version']]] as const;
  const software=await Promise.all(programs.map(async([command,args])=>{
   try {const {stdout,stderr}=await exec(command,[...args],{timeout:5000,maxBuffer:4096});return {command,available:true,version:(stdout||stderr).split('\n')[0]};}
   catch(error){const e=error as NodeJS.ErrnoException & {stderr?:string}; if(e.code==='ENOENT')return {command,available:false,error:'not installed or not on PATH'};return {command,available:false,error:e.message};}
  }));
- return {node:process.version,platform:platform(),cpus:cpus().length,memoryBytes:totalmem(),freeMemoryBytes:freemem(),software};
+ return {hostEnvironment:{node:process.version,platform:platform(),cpus:cpus().length,memoryBytes:totalmem(),freeMemoryBytes:freemem(),software},executionEnvironment:{softwareVersions:'not_measured'}};
+}
+
+async function inspectPgen(prefix:string) {
+ const pvar=await existingFile(`${prefix}.pvar`,`${prefix}.pvar.zst`);
+ const [pgenInfo,psamInfo,pvarInfo]=await Promise.all([stat(`${prefix}.pgen`),stat(`${prefix}.psam`),stat(pvar)]);
+ if(!pgenInfo.isFile()||!psamInfo.isFile()||!pvarInfo.isFile())throw new Error('PLINK 2 PGEN dataset requires regular .pgen, .pvar/.pvar.zst, and .psam companions');
+ const samples:string[]=[];const populationLabels=new Set<string>();let sampleCount=0;let sampleIdColumn=1;let populationColumn=-1;
+ const psam=createInterface({input:createReadStream(`${prefix}.psam`),crlfDelay:Infinity});
+ for await(const row of psam) {
+  if(!row.trim())continue;
+  const fields=row.trim().split(/\s+/);
+  if(fields[0]?.startsWith('#')) {
+   sampleIdColumn=Math.max(0,fields.findIndex((field)=>field.replace(/^#/,'').toUpperCase()==='IID'));
+   populationColumn=fields.findIndex((field)=>['POP','POPULATION','GROUP'].includes(field.replace(/^#/,'').toUpperCase()));
+   continue;
+  }
+  sampleCount++;
+  if(samples.length<100)samples.push(fields[sampleIdColumn]??fields[0]!);
+  if(populationColumn>=0&&populationLabels.size<100&&fields[populationColumn])populationLabels.add(fields[populationColumn]!);
+ }
+ const chromosomes=new Set<string>();let variantCount:number|null=pvar.endsWith('.zst')?null:0;let referenceBuild:string|undefined;
+ if(!pvar.endsWith('.zst')) {
+  const pvarLines=createInterface({input:createReadStream(pvar),crlfDelay:Infinity});
+  for await(const row of pvarLines) {
+   if(!row.trim())continue;
+   if(row.startsWith('##')) {
+    const build=row.match(/^##(?:reference|assembly|genome-build)=(.+)$/i)?.[1];
+    if(build)referenceBuild=build;
+    continue;
+   }
+   if(row.startsWith('#'))continue;
+   variantCount!++;
+   if(chromosomes.size<100)chromosomes.add(row.split(/\s+/)[0]!);
+  }
+ }
+ const tempDir=await mkdtemp(join(tmpdir(),'evopilot-pgen-'));
+ try {
+  const args=['--pfile',prefix,...(pvar.endsWith('.zst')?['vzs']:[]),'--pgen-info','--out',join(tempDir,'inspection')];
+  const {stdout,stderr}=await exec('plink2',args,{timeout:30_000,maxBuffer:1024*1024});
+  const log=await readFile(join(tempDir,'inspection.log'),'utf8').catch((error)=>{
+   if((error as NodeJS.ErrnoException).code==='ENOENT')return `${stdout}\n${stderr}`;
+   throw error;
+  });
+  return {format:'PLINK2_PGEN',sampleCount,samples,variantCount,chromosomes:[...chromosomes],...(referenceBuild?{reference:referenceBuild}:{}),populationLabels:[...populationLabels],companions:{pgen:pgenInfo.size,pvar:pvarInfo.size,psam:psamInfo.size},plink2:{tool:'plink2 --pfile --pgen-info',report:log.trim()}};
+ } finally { await rm(tempDir,{recursive:true,force:true}); }
+}
+
+async function existingFile(...candidates:string[]) {
+ for(const candidate of candidates) {
+  try { await stat(candidate);return candidate; }
+  catch(error) { if((error as NodeJS.ErrnoException).code!=='ENOENT')throw error; }
+ }
+ throw new Error(`Missing PLINK 2 PGEN companion: ${candidates.join(' or ')}`);
 }
