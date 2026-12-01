@@ -37,7 +37,7 @@
 
 最终主线程接口检查：`node --experimental-transform-types --test tests/deep-api.test.ts tests/memory-configuration.test.ts`，4/4 通过。覆盖项目资源隔离、环境值脱敏、实际会话科研状态及 Reset 保留参数、显式 embedding 配置。会话记录 GET/PUT 由服务端实时选择 `project_initial` / `native_conversation`，前端不依赖旧的 conversationId 决定写入目标。
 
-本地 API 实查正常，12 Skills 可发现，模型未配置。当前 API PID 65036，Vite PID 70460；日志和 PID 文件见交接。源码保存在当前本地分支，本轮不推送远程。
+本地 API 实查正常，12 Skills 可发现，模型未配置。当前 API PID 65036，Vite PID 70460；日志和 PID 文件见交接。本轮源码与前端本地提交为 `f6a1ea2`，保留当前分支，不推送远程。所有开发线程已结束，外部条件未具备的验收按下表如实保留。
 
 ## 尚未通过的外部验收与增强
 
