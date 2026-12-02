@@ -8,6 +8,7 @@ import type { AgentServices, ApprovalRequest, ExecutionSpec } from '../contracts
 import { createAgentRuntime } from '../agent/runtime.ts';
 import { Registry } from '../scientific/registry.ts';
 import { createExecutionEnv } from '../execution/environment.ts';
+import { saveMemory } from '../agent/memory.ts';
 
 function services(workspace: string): AgentServices {
  return {
@@ -89,6 +90,24 @@ test('native Code Mode executes a nested deferred research tool in its sandbox',
   await runtime.close();
   await rm(dir, { recursive: true });
  }
+});
+
+test('agent memory search uses the configured hybrid store without literal query overlap', async () => {
+ const dir=await mkdtemp(join(tmpdir(),'evopilot-memory-tool-hybrid-'));
+ await saveMemory(dir,'orchard experiment reference decision');
+ const faux=fauxProvider();const models=createModels();models.setProvider(faux.provider);
+ faux.setResponses([
+  fauxAssistantMessage(fauxToolCall('codemode',{code:'return await tools.search_memory({query:"semantic-only"});'}),{stopReason:'toolUse'}),
+  fauxAssistantMessage('Lookup completed.'),
+ ]);
+ const runtime=createAgentRuntime({dataDir:dir,services:services(dir),models,model:{provider:faux.provider.id,modelId:faux.models[0].id},memoryOptions:{embed:{id:'test-embedding',embed:async()=>[1,0]}}});
+ try {
+  const conversationId=await runtime.openSession({projectId:'project-a',sessionId:'session-a'});
+  await runtime.runAgent({projectId:'project-a',sessionId:'session-a',conversationId,prompt:'Perform the memory lookup.'});
+  const transcript=JSON.stringify((await runtime.history(conversationId,{limit:20})).items.flatMap(entry=>entry.model??[]).filter(message=>message.role==='toolResult'));
+  assert.ok(transcript.includes('orchard experiment reference decision'),'tool output must contain the semantic memory hit');
+  assert.ok(transcript.includes('hybrid'),'tool output must report the configured retrieval mode');
+ } finally {await runtime.close();await rm(dir,{recursive:true});}
 });
 
 test('trusted Python REPL retains variables, captures native child output, saves cells, and supports reset/close', async () => {

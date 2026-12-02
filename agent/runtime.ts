@@ -20,7 +20,7 @@ import { createCancelOperation } from '../execution/identity.ts';
 import type { ExecutionMode } from '../execution/environment.ts';
 import { PythonReplManager } from './python-repl.ts';
 import type { Conversation, ConversationId, Cursor, EntryId, EntryRecord, ModelRef, ConversationView, JsonObject, SubmissionId, TaskId } from '@earendil-works/pi-durable';
-import { discoverSkills, openMemoryStore, readMemory, readSkill, readSkillResource, saveMemory, searchMemory, type MemoryStore, type MemoryStoreOptions, type SkillSummary } from './resources.ts';
+import { discoverSkills, openMemoryStore, readMemory, readSkill, readSkillResource, saveMemory, type MemoryStore, type MemoryStoreOptions, type SkillSummary } from './resources.ts';
 import { buildContextProjection, estimateEntryTokens, estimateTokens, renderContextProjection, ResearchStateDoc, writeResearchState, type ContextProjection, type ContextSource } from './context.ts';
 import { DEFAULT_SUBAGENT_PROFILES, profileMap, readSubagents, selectSubagentResearchState, SubagentsDoc, type SubagentContextMode, type SubagentMode, type SubagentProfile, type SubagentRecord } from './subagents.ts';
 import { offloadToolOutput, readToolOutput, TOOL_RESULT_INLINE_CHARS, TOOL_RESULT_PAGE_BYTES, TOOL_RESULT_PREVIEW_CHARS, toolOutputReferenceText, toolOutputText } from './tool-results.ts';
@@ -334,7 +334,7 @@ export function createAgentRuntime(options: AgentRuntimeOptions): AgentRuntime {
  const searchMemoryTool = defineTool({
   name: 'search_memory', description: 'Search project Markdown memory for relevant decisions and prior experience.',
   parameters: obj({ query: str() }), replay: 'safe', deferred: true,
-  execute: async ({ query }, api, context) => textResult(await searchMemory(options.services.workspace(await projectFor(api.conversationId, context)), query)),
+  execute: async ({ query }, api, context) => textResult(await (await memoryStore(await projectFor(api.conversationId, context))).search(query, { limit: 12 })),
  });
 
  const readToolResultTool = defineTool({
