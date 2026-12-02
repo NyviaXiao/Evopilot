@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { buildContextProjection } from '../agent/context.ts';
 
-test('context projection spends the dynamic budget by priority and preserves omitted resource references', () => {
+test('context projection accounts for rendered overhead and reports mandatory HOT overflow', () => {
   const projection = buildContextProjection([
     { id: 'constraints', title: 'Scientific constraints', layer: 'hot', priority: 100, content: { build: 'GRCh37' } },
     { id: 'state', title: 'Research state', layer: 'hot', priority: 90, content: { objective: 'estimate ancestry' } },
@@ -16,11 +16,13 @@ test('context projection spends the dynamic budget by priority and preserves omi
     reserveTokens: 30,
   });
 
-  assert.deepEqual(projection.selected.map(({ id }) => id), ['constraints', 'state', 'artifact']);
+  assert.deepEqual(projection.selected.map(({ id }) => id), ['constraints', 'state']);
   assert.deepEqual(projection.omitted.map(({ id, resourceRef }) => ({ id, resourceRef })), [
     { id: 'memory', resourceRef: 'memory://project/analysis' },
+    { id: 'artifact', resourceRef: 'artifact://pca-scores' },
   ]);
-  assert.ok(projection.selectedTokens <= projection.researchBudgetTokens);
+  assert.ok(projection.selectedTokens > projection.researchBudgetTokens);
+  assert.equal(projection.capacityShortfallTokens,projection.selectedTokens-projection.researchBudgetTokens);
   assert.equal(projection.researchBudgetTokens, 30);
   assert.deepEqual(projection.selected[0]?.content, { build: 'GRCh37' });
 });

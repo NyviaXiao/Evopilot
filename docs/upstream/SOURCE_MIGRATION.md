@@ -17,3 +17,11 @@ Deep Agents/Pydantic AI/xiaoO/DSH/GSD/OpenHands 为方案提供候选机制和�
 ## 验证策略
 
 遵从用户优先完成开发的要求：类型/生产构建、代表性Context/Memory/审批/计算与恢复回归；本轮不做重复全量Benchmark、消融或逐科研方法的复杂科学评估。Fixture/native工程验证与真实模型科研验证分别记录。不存在凭证或Linux实际运行条件的项目保持未实测。
+
+## 核心 Harness 最终优化（2026-12-02）
+
+本次方案基线为 `0962fbf`，延续上表历史证据，具体新增来源核查分别记录于 `core-context.md`、`core-memory.md`、`core-subagent.md`（随对应实现交付），不能以此前机制适配账本代替本次验收。Pi 系列继续固定实际安装的 1.7.0。
+
+主线程核查了已安装包的 `harness/types.d.ts`、`harness/compaction.d.ts`、`codemode/codemode.d.ts` 及嵌入 TypeScript 源码的 source maps。原生 `GenerationTask.beforeRequest` 可修改单次请求消息投影；`CompactionTask.beforeCompact` 只能继续原生流程、拒绝压缩或替换完整 summary，没有追加 summary instructions/afterCompact hook。不得将自写简短 summary 冒充原生压缩，或把 SQLite checkpoint 称为长期记忆提取。
+
+`tests/core-codemode-recovery.test.ts` 实际使用原生 Harness、QuickJS、持久化嵌套工具结果与 Job 信号等待，验证安全中断边界后的确定性重放复用。没有新增 Agent scheduler、替代 Compaction 引擎或 VM 内存快照。

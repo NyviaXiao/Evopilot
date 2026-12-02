@@ -1,6 +1,6 @@
 # EvoPilot 3.0
 
-群体遗传学研究 Coding Agent 工作空间。React/Vite + Fastify 模块化后端，直接依赖 Pi Durable 1.7.0；不自建 Agent Loop 或第二套持久化编排。深度优化进度、验证边界及未完成项见 [深度开发记录](docs/development/DEEP_STATUS.md)，上游版本和迁移方式见 [来源账本](docs/upstream/SOURCE_MIGRATION.md)。
+群体遗传学研究 Coding Agent 工作空间。React/Vite + Fastify 模块化后端，直接依赖 Pi Durable 1.7.0；不自建 Agent Loop 或第二套持久化编排。当前核心 Harness 优化及验收见 [核心开发记录](docs/development/CORE_STATUS.md)，前轮记录保留在 [深度开发记录](docs/development/DEEP_STATUS.md)，上游版本和迁移方式见 [来源账本](docs/upstream/SOURCE_MIGRATION.md)。
 
 ## 本地启动
 

@@ -388,7 +388,7 @@ test('Pi child conversations run a profile and native reset starts a fresh conte
  models.setProvider(faux.provider);
  faux.setResponses([
   fauxAssistantMessage(fauxToolCall('subagent', { profile: 'literature', task: 'Find methods papers about PCA population structure.' }), { stopReason: 'toolUse' }),
-  fauxAssistantMessage('{"findings":"The papers compare PCA eigenvalue scaling and ancestry structure.","evidence_refs":[],"recommendations":[],"uncertainties":[]}'),
+  fauxAssistantMessage('{"findings":["The papers compare PCA eigenvalue scaling and ancestry structure."],"evidence_refs":[],"recommendations":[],"uncertainties":[]}'),
   fauxAssistantMessage('I used the literature findings to compare PCA methods.'),
  ]);
  const emitted: string[] = [];
@@ -417,8 +417,8 @@ test('completed background children release their native concurrency slot', asyn
  const models = createModels();
  models.setProvider(faux.provider);
  faux.setResponses([
-  fauxAssistantMessage('{"findings":"First background search completed.","evidence_refs":[],"recommendations":[],"uncertainties":[]}'),
-  fauxAssistantMessage('{"findings":"Second background search completed.","evidence_refs":[],"recommendations":[],"uncertainties":[]}'),
+  fauxAssistantMessage('{"findings":["First background search completed."],"evidence_refs":[],"recommendations":[],"uncertainties":[]}'),
+  fauxAssistantMessage('{"findings":["Second background search completed."],"evidence_refs":[],"recommendations":[],"uncertainties":[]}'),
  ]);
  const runtime = createAgentRuntime({
   dataDir: dir,
@@ -437,7 +437,7 @@ test('completed background children release their native concurrency slot', asyn
    children = await runtime.listSubagents(conversationId);
   }
   assert.equal(children[0]?.status, 'succeeded');
-  assert.equal(children[0]?.result?.findings, 'First background search completed.');
+  assert.deepEqual(children[0]?.result?.findings, ['First background search completed.']);
 
   await runtime.delegateSubagent({ conversationId, profile: 'literature', task: 'Find another methods paper.', mode: 'background', requestId: 'background-2' });
   const secondDeadline = Date.now() + 3_000;

@@ -3,6 +3,7 @@ import { defineDoc, type ConversationId, type Harness, type JsonObject } from '@
 
 export type SubagentMode = 'foreground' | 'parallel' | 'background';
 export type SubagentContextMode = 'fresh' | 'selective' | 'fork';
+export type SubagentFieldType = 'string' | 'string[]' | 'number' | 'boolean' | 'object' | 'object[]';
 
 export interface SubagentProfile {
   name: string;
@@ -12,7 +13,9 @@ export interface SubagentProfile {
   contextMode: SubagentContextMode;
   readOnly?: boolean;
   maxConcurrent?: number;
+  maxTurns?: number;
   outputFields: readonly string[];
+  outputFieldTypes?: Readonly<Record<string, SubagentFieldType>>;
 }
 
 export type SubagentRecord = {
@@ -22,12 +25,14 @@ export type SubagentRecord = {
   task: string;
   mode: SubagentMode;
   contextMode: SubagentContextMode;
-  status: 'starting' | 'queued' | 'running' | 'succeeded' | 'failed';
+  status: 'starting' | 'queued' | 'running' | 'succeeded' | 'failed' | 'cancelled';
   submissionId?: string;
+  waitTaskId?: string;
   createdAt: number;
   contextRefs: string[];
   answer?: string;
   result?: JsonObject;
+  resultValidated?: boolean;
   error?: string;
 };
 
@@ -41,8 +46,10 @@ export const DEFAULT_SUBAGENT_PROFILES: readonly SubagentProfile[] = [
     description: 'Search and compare research papers and methods.',
     instructions: 'Focus on literature search, study design, and method comparison. Cite claims to paper records or source locations.',
     capabilities: ['skills', 'memory', 'literature'],
-    contextMode: 'selective',
+    contextMode: 'fresh',
+    maxTurns: 12,
     outputFields: ['findings', 'evidence_refs', 'recommendations', 'uncertainties'],
+    outputFieldTypes: { findings: 'string[]', evidence_refs: 'string[]', recommendations: 'string[]', uncertainties: 'string[]' },
   },
   {
     name: 'analysis',
@@ -50,7 +57,9 @@ export const DEFAULT_SUBAGENT_PROFILES: readonly SubagentProfile[] = [
     instructions: 'Focus on independent analysis, reproducible code, data inspection, and debugging. Describe checks and uncertainty.',
     capabilities: ['skills', 'memory', 'scientific', 'execution', 'coding'],
     contextMode: 'selective',
+    maxTurns: 16,
     outputFields: ['findings', 'artifact_refs', 'methodological_issues', 'recommendations', 'uncertainties'],
+    outputFieldTypes: { findings: 'string[]', artifact_refs: 'string[]', methodological_issues: 'string[]', recommendations: 'string[]', uncertainties: 'string[]' },
   },
   {
     name: 'reviewer',
@@ -59,7 +68,9 @@ export const DEFAULT_SUBAGENT_PROFILES: readonly SubagentProfile[] = [
     capabilities: ['skills', 'memory', 'scientific', 'literature'],
     contextMode: 'selective',
     readOnly: true,
+    maxTurns: 8,
     outputFields: ['findings', 'evidence_refs', 'methodological_issues', 'recommendations', 'uncertainties'],
+    outputFieldTypes: { findings: 'string[]', evidence_refs: 'string[]', methodological_issues: 'string[]', recommendations: 'string[]', uncertainties: 'string[]' },
   },
 ];
 
@@ -74,9 +85,10 @@ export const SubagentsDoc = defineDoc<SubagentDocument>({
 });
 
 export function selectSubagentResearchState(state: JsonObject, mode: SubagentContextMode): JsonObject {
+  if (mode === 'fresh') return {};
   const required = ['objective', 'scientific_constraints', 'confirmed_parameters'];
   const selective = ['research_decisions', 'dataset_refs', 'evidence_refs', 'artifact_refs', 'active_job_refs', 'deliverables', 'acceptance', 'remaining_questions'];
-  const fields = mode === 'fresh' ? required : [...required, ...selective];
+  const fields = [...required, ...selective];
   return Object.fromEntries(fields.filter((field) => field in state).map((field) => [field, state[field]]));
 }
 

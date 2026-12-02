@@ -30,7 +30,17 @@ export async function readToolOutput(dataDir: string, conversationId: string, id
   const handle = await open(join(dataDir, 'tool-results', conversationId, `${id}.txt`), 'r');
   try {
     const { size } = await handle.stat();
-    const count = Math.min(length, Math.max(0, size - offset));
+    if (offset > size) throw new Error('Tool result byte offset exceeds the resource length.');
+    const byte = async (position: number): Promise<number> => {
+      const value = Buffer.alloc(1);
+      const { bytesRead } = await handle.read(value, 0, 1, position);
+      if (bytesRead !== 1) throw new Error('Tool result changed while it was being read.');
+      return value[0]!;
+    };
+    if (offset < size && (await byte(offset) & 0xc0) === 0x80) throw new Error('Tool result byte offset must start at a UTF-8 character boundary.');
+    let end = Math.min(offset + length, size);
+    while (end < size && (await byte(end) & 0xc0) === 0x80) end++;
+    const count = end - offset;
     const buffer = Buffer.alloc(count);
     const { bytesRead } = await handle.read(buffer, 0, count, offset);
     const nextOffset = offset + bytesRead;
@@ -53,4 +63,9 @@ export function toolOutputText(output: unknown): string {
 
 export function toolOutputReferenceText(id: string, conversationId: string, bytes: number, preview: string): string {
   return `Complete tool output preserved (${bytes} UTF-8 bytes) at tool-result://${conversationId}/${id}. Read it with read_tool_result({ id: "${id}", offset: 0 }); continue with each returned nextOffset until eof.\n\nPreview:\n${preview}`;
+}
+
+export function toolOutputPrunedReferenceText(id: string, conversationId: string, path: string): string {
+  const ref = `tool-result://${conversationId}/${id}`;
+  return `Older read of ${path} was superseded by a later read after the file changed. Full output remains at ${ref}; use read_resource({ ref: "${ref}", offset: 0 }) to retrieve it.`;
 }

@@ -14,7 +14,7 @@ export async function hashFile(path:string) {
 interface Executor {submit(spec:ExecutionSpec):Promise<Job>;get(id:string):Job;logs(id:string):Promise<string>;cancel(id:string,approvalId?:string):Promise<Job>}
 export interface ScientificServiceOptions {sharedReadOnlyRoots?:readonly string[];requireOsReadonly?:boolean}
 export function createScientificServices(registry:Registry,execution:Executor,options:ScientificServiceOptions={}) {
- const services: AgentServices & {listJobs(projectId:string):Job[];registerArtifact(projectId:string,path:string,job?:Job):Promise<ReturnType<Registry['addArtifact']>>;registerJobOutputs(job:Job):Promise<void>}={
+ const services: AgentServices & {listJobs(projectId:string):Job[];registerArtifact(projectId:string,path:string,job?:Job,nativeContext?:ExecutionSpec['nativeContext']):Promise<ReturnType<Registry['addArtifact']>>;registerJobOutputs(job:Job):Promise<void>}={
   workspace:projectId=>registry.getProject(projectId).workspace,
   async inspectDataset(projectId,path) {
    const workspace=services.workspace(projectId);const controlled=resolveExecutionInputPath(workspace,resolve(workspace,path),options.sharedReadOnlyRoots??[],options.requireOsReadonly??true);
@@ -41,7 +41,7 @@ export function createScientificServices(registry:Registry,execution:Executor,op
   },
   readPaper:(_projectId,id,selection)=>readPaper(id,undefined,selection),
   emit:(projectId,sessionId,type,data)=>{registry.appendEvent(projectId,sessionId,type,data);},
-  async registerArtifact(projectId,path,job) {
+  async registerArtifact(projectId,path,job,nativeContext?:ExecutionSpec['nativeContext']) {
    const controlled=resolveWorkspacePath(services.workspace(projectId),path); const sha256=await hashFile(controlled);const validation=await validateResult(controlled);
    const existing=registry.listArtifacts(projectId).find(a=>a.path===controlled&&a.sha256===sha256&&a.jobId===job?.id);if(existing)return existing;
    const executionIdentity=job?.spec.executionIdentity;
@@ -52,7 +52,7 @@ export function createScientificServices(registry:Registry,execution:Executor,op
    if(job) {const {environment:_environment,approvalId:_approvalId,...publicSpec}=job.spec;executionSpec=publicSpec;}
    const imageId=executionIdentity?.command.path.match(/^docker-image:(sha256:[a-f0-9]{64}):/i)?.[1];
    const executionEnvironment=executionIdentity?{backend:imageId?'docker':'trusted-dedicated',...(imageId?{imageId}:{}),environmentHash:executionIdentity.environmentHash,environmentKeys:Object.keys(job?.spec.environment??{}).sort(),command:executionIdentity.command,resources:job?{cpus:job.spec.cpus,...(job.spec.memoryMb===undefined?{}:{memoryMb:job.spec.memoryMb})}:undefined,softwareVersions:'not_measured'}:undefined;
-   const artifact=registry.addArtifact({projectId,jobId:job?.id,path:controlled,name:basename(controlled),sha256,validation:validation.valid?'file_integrity_passed':'failed',provenance:{jobId:job?.id,inputs:executionIdentity?.inputs??[],codeHashes,executionIdentity,identityStatus:receipt?.identityStatus??'unavailable',lineageComplete,parameters:job?.spec.parameters??{},executionSpec,executionEnvironment,validation,scientificConclusion:'not_assessed',automaticReuse:Boolean(job&&lineageComplete&&validation.valid)}});
+   const artifact=registry.addArtifact({projectId,jobId:job?.id,path:controlled,name:basename(controlled),sha256,validation:validation.valid?'file_integrity_passed':'failed',provenance:{jobId:job?.id,...(nativeContext?{registrationContext:nativeContext}:{}),inputs:executionIdentity?.inputs??[],codeHashes,executionIdentity,identityStatus:receipt?.identityStatus??'unavailable',lineageComplete,parameters:job?.spec.parameters??{},executionSpec,executionEnvironment,validation,scientificConclusion:'not_assessed',automaticReuse:Boolean(job&&lineageComplete&&validation.valid)}});
    services.emit(projectId,job?.sessionId,'artifact.created',artifact);return artifact;
   },
   async registerJobOutputs(job) {
