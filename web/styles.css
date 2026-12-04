@@ -240,6 +240,14 @@ button, input, textarea { outline-color: #92a7f4; }
 .muted-text { color: #a7b0bd; }
 .trace-panel { padding-bottom: 28px; }
 .trace-stream { position: relative; display: flex; flex-direction: column; gap: 0; }
+.trace-panel { font-size: 11px; line-height: 1.7; overflow-wrap: anywhere; }
+.trace-panel button { border: 1px solid #dce2ee; border-radius: 7px; padding: 6px 9px; background: white; color: #526ad0; font-size: 10px; }
+.trace-panel button[aria-pressed="true"] { background: #edf1ff; border-color: #cbd5f5; }
+.trace-toolbar { display: flex; flex-wrap: wrap; gap: 6px; }
+.trace-panel .trace-stream details { border-top: 1px solid var(--line); }
+.trace-panel summary { cursor: pointer; }
+.trace-panel details p { margin: 6px 0; color: #76839a; font-size: 10px; }
+.raw-traces > summary { padding: 10px 14px; border-top: 1px solid var(--line); color: #76839a; font-size: 11px; cursor: pointer; }
 .trace-event { position: relative; padding: 0 0 12px 9px; border-left: 1px solid #e5eaf2; }
 .trace-line { position: absolute; top: 3px; left: -3px; width: 5px; height: 5px; border-radius: 50%; background: #7790df; box-shadow: 0 0 0 3px #f2f4fd; }
 .trace-event-head { display: flex; align-items: center; gap: 6px; }

@@ -1,0 +1,7 @@
+{
+  "seed": 20261204,
+  "ldR2": 0.8,
+  "permutations": 199,
+  "bootstrapRepeats": 200,
+  "timeoutMs": 180000
+}

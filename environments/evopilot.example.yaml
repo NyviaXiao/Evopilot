@@ -10,5 +10,23 @@ execution:
 #   embeddings:
 #     provider: openai
 #     model: text-embedding-3-small
+#     baseURL: https://api.openai.com/v1
+#     keyEnv: OPENAI_API_KEY
 # Optional model: {provider: openai, modelId: ...}
+# Domestic BigModel free text model (check account availability/rate limits first).
+# Uses Pi's native Z.AI protocol with an explicitly supplied catalog entry and endpoint.
+# model:
+#   provider: zai
+#   modelId: glm-4.7-flash
+#   baseURL: https://open.bigmodel.cn/api/paas/v4
+#   keyEnv: ZHIPU_API_KEY
+#   contextWindow: 200000
+#   maxTokens: 32768
+#   input: [text]
+#   reasoning: true
+#   tools: true
+#   maxRetries: 2
+#   maxRetryDelayMs: 10000
+# Generic OpenAI Chat Completions service: use provider: openai-compatible and
+# explicitly supply all the same model metadata. No automatic provider fallback.
 # Optional subagentProfiles: use the actual SubagentProfile fields documented in agent/subagents.ts.

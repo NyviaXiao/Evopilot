@@ -382,6 +382,8 @@ test('native manual compaction records verified continuity and a new user task w
   });
   const providerRequests: TranscriptContext[] = [];
   try {
+    const missingRef=`tool-result://${current.conversationId}/${"b".repeat(64)}`;
+    await writeSessionBinding(current.harness,current.conversationId,{...current.binding,policy:{...current.binding.policy,resourceRefs:[missingRef]}},context);
     await writeResearchState(current.harness, current.conversationId, {
       objective: 'Preserve the LD K8 analysis objective.',
       dataset_refs: ['dataset://ds-match'],
@@ -424,6 +426,7 @@ test('native manual compaction records verified continuity and a new user task w
     assert.ok(flushed.some(({ text }) => text.includes('confirmed cohort reference is dataset ds-match')));
     assert.equal(current.faux.state.callCount, 3, 'two native generations and the native CompactionTask summary ran');
     assert.equal(current.compactionEvents.at(-1)?.reason, 'manual');
+    assert.deepEqual(current.compactionEvents.at(-1)?.missingResourceRefs,[missingRef]);
     const resumedProjection = await current.contextExtension.getContext(current.conversationId, context);
     assert.ok(resumedProjection.selected.some(({ resourceRef }) => resourceRef === 'dataset://ds-match'), JSON.stringify(resumedProjection.selected.map(({ id, resourceRef }) => ({ id, resourceRef }))));
 
@@ -509,4 +512,12 @@ test('pruning leaves tool call/result pairing intact and archives only when the 
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
+});
+
+test('Selective retains confirmed HOT constraints even without query word overlap', async()=>{
+ const f=await fixture({binding:{projectId:'project-a',sessionId:'session-a',task:'Review variance estimates',policy:{...MAIN_CONTEXT_POLICY,history:'selective'}}});
+ try{await writeResearchState(f.harness,f.conversationId,{scientific_constraints:{build:'GRCh37'},confirmed_parameters:{threshold:160000}},context);const projection=await f.contextExtension.getContext(f.conversationId);assert.ok(projection.selected.some(item=>item.id==='research-state:confirmed_parameters'));}finally{await f.close();}
+});
+test('missing authorized output is reported without preventing the next model request',async()=>{
+ const f=await fixture();try{await writeSessionBinding(f.harness,f.conversationId,{...f.binding,policy:{...f.binding.policy,resourceRefs:[`tool-result://${f.conversationId}/${'a'.repeat(64)}`]}},context);const projection=await f.contextExtension.getContext(f.conversationId);assert.ok(projection.selected.some(item=>JSON.stringify(item.content).includes('unavailable')));f.faux.setResponses([fauxAssistantMessage('Please supply the missing output.')]);const conversation=(await f.harness.conversation(f.conversationId,context))!;assert.equal((await(await conversation.submit({type:'input',content:'Continue'},context)).wait(context)).status,'done');}finally{await f.close();}
 });

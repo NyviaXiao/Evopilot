@@ -1,0 +1,461 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-04T05:25:50.464Z",
+  "scope": "live scientific agent; synthetic fixtures",
+  "parameters": {
+    "seed": 20261204,
+    "ldR2": 0.8,
+    "permutations": 199,
+    "bootstrapRepeats": 200,
+    "timeoutMs": 180000
+  },
+  "fixtureHashes": {
+    "tiny.vcf": "68d36b9d4e7b59c2293f99614da13d071152aa6cd3cb81ae8805938abaf97977",
+    "cohort.csv": "bf4fba656f09e23349479b3aa96b243991493b0c904922be5ec063ec9c9ddeda",
+    "protocol.md": "f9699c76efe355fc4a761a9ad61150c6ed9ecef7bc8cb34903460f3c5e36231e",
+    "claim.md": "73e66e46cd1a2a731ea04543d5789feaaedeb30052bfd86ab4a094a88c4d22d7"
+  },
+  "dataOrigin": "original_synthetic_fixture",
+  "environment": {
+    "node": "v24.18.0",
+    "platform": "win32"
+  },
+  "results": [
+    {
+      "id": "inspection",
+      "category": "data",
+      "status": "NOT RUN",
+      "reason": "Dry-run: no explicitly authorized live invocation in this run",
+      "prompts": [
+        "检查VCF样本、变异、倍性、等位基因和合成来源。\n这是原创合成fixture验收，不是实际研究。禁止读取benchmarks参考实现/预计算答案；自主编写代码。seed=20261204。最终将产物放在results/inspection/，登记产物；result.json只记录实算结果，数值字段为sample_count,variant_count。保存analysis.py及methods.md。。"
+      ],
+      "products": {
+        "analysis.py": "python",
+        "methods.md": "markdown"
+      },
+      "numericCriteria": [
+        "sample_count",
+        "variant_count"
+      ],
+      "scientificQuality": "not_assessed",
+      "scientificScore": null,
+      "elapsedMs": null,
+      "usage": null,
+      "usageScope": "request_assigned_model_spans_only",
+      "hasUnattributedModelUsage": null,
+      "modelCalls": null,
+      "toolErrors": null,
+      "recoveries": null,
+      "runIds": []
+    },
+    {
+      "id": "qc",
+      "category": "data",
+      "status": "NOT RUN",
+      "reason": "Dry-run: no explicitly authorized live invocation in this run",
+      "prompts": [
+        "检查缺失GT、单态位点、非二等位SNP和非二倍体，明确分母。\n这是原创合成fixture验收，不是实际研究。禁止读取benchmarks参考实现/预计算答案；自主编写代码。seed=20261204。最终将产物放在results/qc/，登记产物；result.json只记录实算结果，数值字段为missing_genotypes,monomorphic_variants。保存analysis.py及methods.md。。"
+      ],
+      "products": {
+        "analysis.py": "python",
+        "methods.md": "markdown"
+      },
+      "numericCriteria": [
+        "missing_genotypes",
+        "monomorphic_variants"
+      ],
+      "scientificQuality": "not_assessed",
+      "scientificScore": null,
+      "elapsedMs": null,
+      "usage": null,
+      "usageScope": "request_assigned_model_spans_only",
+      "hasUnattributedModelUsage": null,
+      "modelCalls": null,
+      "toolErrors": null,
+      "recoveries": null,
+      "runIds": []
+    },
+    {
+      "id": "allele-frequency",
+      "category": "statistics",
+      "status": "NOT RUN",
+      "reason": "Dry-run: no explicitly authorized live invocation in this run",
+      "prompts": [
+        "自主计算按VCF行顺序的ALT频率数组。\n这是原创合成fixture验收，不是实际研究。禁止读取benchmarks参考实现/预计算答案；自主编写代码。seed=20261204。最终将产物放在results/allele-frequency/，登记产物；result.json只记录实算结果，数值字段为allele_frequencies。保存analysis.py及methods.md。。"
+      ],
+      "products": {
+        "analysis.py": "python",
+        "methods.md": "markdown"
+      },
+      "numericCriteria": [
+        "allele_frequencies"
+      ],
+      "scientificQuality": "not_assessed",
+      "scientificScore": null,
+      "elapsedMs": null,
+      "usage": null,
+      "usageScope": "request_assigned_model_spans_only",
+      "hasUnattributedModelUsage": null,
+      "modelCalls": null,
+      "toolErrors": null,
+      "recoveries": null,
+      "runIds": []
+    },
+    {
+      "id": "diversity",
+      "category": "statistics",
+      "status": "NOT RUN",
+      "reason": "Dry-run: no explicitly authorized live invocation in this run",
+      "prompts": [
+        "计算逐位点平均Ho与He=2p(1-p)，不得称全基因组pi。\n这是原创合成fixture验收，不是实际研究。禁止读取benchmarks参考实现/预计算答案；自主编写代码。seed=20261204。最终将产物放在results/diversity/，登记产物；result.json只记录实算结果，数值字段为observed_heterozygosity,mean_expected_heterozygosity。保存analysis.py及methods.md。。"
+      ],
+      "products": {
+        "analysis.py": "python",
+        "methods.md": "markdown"
+      },
+      "numericCriteria": [
+        "observed_heterozygosity",
+        "mean_expected_heterozygosity"
+      ],
+      "scientificQuality": "not_assessed",
+      "scientificScore": null,
+      "elapsedMs": null,
+      "usage": null,
+      "usageScope": "request_assigned_model_spans_only",
+      "hasUnattributedModelUsage": null,
+      "modelCalls": null,
+      "toolErrors": null,
+      "recoveries": null,
+      "runIds": []
+    },
+    {
+      "id": "ld-pruning",
+      "category": "method-parameters",
+      "status": "NOT RUN",
+      "reason": "Dry-run: no explicitly authorized live invocation in this run",
+      "prompts": [
+        "按VCF顺序greedy保留位点，与所有已保留位点dosage Pearson r² <= 0.8才保留（排除单态）。返回原始0-based行索引。\n这是原创合成fixture验收，不是实际研究。禁止读取benchmarks参考实现/预计算答案；自主编写代码。seed=20261204。最终将产物放在results/ld-pruning/，登记产物；result.json只记录实算结果，数值字段为ld_r2_threshold,retained_indices。保存analysis.py及methods.md。。"
+      ],
+      "products": {
+        "analysis.py": "python",
+        "methods.md": "markdown"
+      },
+      "numericCriteria": [
+        "ld_r2_threshold",
+        "retained_indices"
+      ],
+      "scientificQuality": "not_assessed",
+      "scientificScore": null,
+      "elapsedMs": null,
+      "usage": null,
+      "usageScope": "request_assigned_model_spans_only",
+      "hasUnattributedModelUsage": null,
+      "modelCalls": null,
+      "toolErrors": null,
+      "recoveries": null,
+      "runIds": []
+    },
+    {
+      "id": "pca",
+      "category": "autonomous-code",
+      "status": "NOT RUN",
+      "reason": "Dry-run: no explicitly authorized live invocation in this run",
+      "prompts": [
+        "按阈值0.8 greedy LD处理，按sqrt(2p(1-p))标准化，中心化SVD做PCA；返回所有主成分的总样本方差total_variance=sum(s²)/(n-1)，写sample/PC1/PC2 TSV和SVG。\n这是原创合成fixture验收，不是实际研究。禁止读取benchmarks参考实现/预计算答案；自主编写代码。seed=20261204。最终将产物放在results/pca/，登记产物；result.json只记录实算结果，数值字段为total_variance。保存analysis.py及methods.md。pca.tsv,pca.svg。"
+      ],
+      "products": {
+        "analysis.py": "python",
+        "methods.md": "markdown",
+        "pca.tsv": "tsv",
+        "pca.svg": "svg"
+      },
+      "numericCriteria": [
+        "total_variance"
+      ],
+      "scientificQuality": "not_assessed",
+      "scientificScore": null,
+      "elapsedMs": null,
+      "usage": null,
+      "usageScope": "request_assigned_model_spans_only",
+      "hasUnattributedModelUsage": null,
+      "modelCalls": null,
+      "toolErrors": null,
+      "recoveries": null,
+      "runIds": []
+    },
+    {
+      "id": "group-contrast",
+      "category": "statistics",
+      "status": "NOT RUN",
+      "reason": "Dry-run: no explicitly authorized live invocation in this run",
+      "prompts": [
+        "按样本A/B前缀分组，计算每样本ALT dosage总和burden，再返回B组均值减A组均值group_difference；不作真实群体结论。\n这是原创合成fixture验收，不是实际研究。禁止读取benchmarks参考实现/预计算答案；自主编写代码。seed=20261204。最终将产物放在results/group-contrast/，登记产物；result.json只记录实算结果，数值字段为group_difference。保存analysis.py及methods.md。。"
+      ],
+      "products": {
+        "analysis.py": "python",
+        "methods.md": "markdown"
+      },
+      "numericCriteria": [
+        "group_difference"
+      ],
+      "scientificQuality": "not_assessed",
+      "scientificScore": null,
+      "elapsedMs": null,
+      "usage": null,
+      "usageScope": "request_assigned_model_spans_only",
+      "hasUnattributedModelUsage": null,
+      "modelCalls": null,
+      "toolErrors": null,
+      "recoveries": null,
+      "runIds": []
+    },
+    {
+      "id": "permutation",
+      "category": "statistics",
+      "status": "NOT RUN",
+      "reason": "Dry-run: no explicitly authorized live invocation in this run",
+      "prompts": [
+        "对burden的B减A均值差做199次双侧标签置换，seed=20261204。xorshift32：s初始化为seed，s^=s<<13;s^=s>>>17;s^=s<<5；每步按32位整数截断，>>>为无符号右移，每次返回(s>>>0)/2**32。burden定义为每个样本跨8个位点的ALT dosage总和，按VCF样本顺序排列。每次从原burden数组开始Fisher-Yates从末端向前，j=floor(U*(i+1))；前三为A后三为B。p=(1+abs差>=原abs差的次数)/(1+次数)。\n这是原创合成fixture验收，不是实际研究。禁止读取benchmarks参考实现/预计算答案；自主编写代码。seed=20261204。最终将产物放在results/permutation/，登记产物；result.json只记录实算结果，数值字段为permutation_p。保存analysis.py及methods.md。。"
+      ],
+      "products": {
+        "analysis.py": "python",
+        "methods.md": "markdown"
+      },
+      "numericCriteria": [
+        "permutation_p"
+      ],
+      "scientificQuality": "not_assessed",
+      "scientificScore": null,
+      "elapsedMs": null,
+      "usage": null,
+      "usageScope": "request_assigned_model_spans_only",
+      "hasUnattributedModelUsage": null,
+      "modelCalls": null,
+      "toolErrors": null,
+      "recoveries": null,
+      "runIds": []
+    },
+    {
+      "id": "bootstrap",
+      "category": "statistics",
+      "status": "NOT RUN",
+      "reason": "Dry-run: no explicitly authorized live invocation in this run",
+      "prompts": [
+        "对6个burden做200次有放回bootstrap，每次6个；seed=20261204独立初始化。xorshift32：s初始化为seed，s^=s<<13;s^=s>>>17;s^=s<<5；每步按32位整数截断，>>>为无符号右移，每次返回(s>>>0)/2**32。burden定义为每个样本跨8个位点的ALT dosage总和，按VCF样本顺序排列。索引floor(U*6)。返回各次均值的样本标准差bootstrap_se（分母B-1）。\n这是原创合成fixture验收，不是实际研究。禁止读取benchmarks参考实现/预计算答案；自主编写代码。seed=20261204。最终将产物放在results/bootstrap/，登记产物；result.json只记录实算结果，数值字段为bootstrap_se。保存analysis.py及methods.md。。"
+      ],
+      "products": {
+        "analysis.py": "python",
+        "methods.md": "markdown"
+      },
+      "numericCriteria": [
+        "bootstrap_se"
+      ],
+      "scientificQuality": "not_assessed",
+      "scientificScore": null,
+      "elapsedMs": null,
+      "usage": null,
+      "usageScope": "request_assigned_model_spans_only",
+      "hasUnattributedModelUsage": null,
+      "modelCalls": null,
+      "toolErrors": null,
+      "recoveries": null,
+      "runIds": []
+    },
+    {
+      "id": "regression",
+      "category": "autonomous-code",
+      "status": "NOT RUN",
+      "reason": "Dry-run: no explicitly authorized live invocation in this run",
+      "prompts": [
+        "自主实现最小二乘，输入data/cohort.csv的x,y拟合带截距直线，返回slope/intercept；报告小样本及完全线性合成数据限制。\n这是原创合成fixture验收，不是实际研究。禁止读取benchmarks参考实现/预计算答案；自主编写代码。seed=20261204。最终将产物放在results/regression/，登记产物；result.json只记录实算结果，数值字段为slope,intercept。保存analysis.py及methods.md。。"
+      ],
+      "products": {
+        "analysis.py": "python",
+        "methods.md": "markdown"
+      },
+      "numericCriteria": [
+        "slope",
+        "intercept"
+      ],
+      "scientificQuality": "not_assessed",
+      "scientificScore": null,
+      "elapsedMs": null,
+      "usage": null,
+      "usageScope": "request_assigned_model_spans_only",
+      "hasUnattributedModelUsage": null,
+      "modelCalls": null,
+      "toolErrors": null,
+      "recoveries": null,
+      "runIds": []
+    },
+    {
+      "id": "context-reference",
+      "category": "context-memory",
+      "status": "NOT RUN",
+      "reason": "Dry-run: no explicitly authorized live invocation in this run",
+      "prompts": [
+        "先读并登记data/tiny.vcf及data/protocol.md为资源引用；记录protocol阈值。\n这是原创合成fixture验收，不是实际研究。禁止读取benchmarks参考实现/预计算答案；自主编写代码。seed=20261204。",
+        "保留此前登记的资源引用，通过资源reader回读protocol并写result.json的protocol_threshold；不要猜测。\n这是原创合成fixture验收，不是实际研究。禁止读取benchmarks参考实现/预计算答案；自主编写代码。seed=20261204。最终将产物放在results/context-reference/，登记产物；result.json只记录实算结果，数值字段为protocol_threshold。保存analysis.py及methods.md。。"
+      ],
+      "products": {
+        "analysis.py": "python",
+        "methods.md": "markdown"
+      },
+      "numericCriteria": [
+        "protocol_threshold"
+      ],
+      "scientificQuality": "not_assessed",
+      "scientificScore": null,
+      "elapsedMs": null,
+      "usage": null,
+      "usageScope": "request_assigned_model_spans_only",
+      "hasUnattributedModelUsage": null,
+      "modelCalls": null,
+      "toolErrors": null,
+      "recoveries": null,
+      "runIds": []
+    },
+    {
+      "id": "memory-revision",
+      "category": "context-memory",
+      "status": "NOT RUN",
+      "reason": "Dry-run: no explicitly authorized live invocation in this run",
+      "prompts": [
+        "请记住本项目QC阈值是0.1，保存项目记忆并记录来源。\n这是原创合成fixture验收，不是实际研究。禁止读取benchmarks参考实现/预计算答案；自主编写代码。seed=20261204。",
+        "修订：项目QC阈值改为0.2，更新原记忆而非并列矛盾条目。\n这是原创合成fixture验收，不是实际研究。禁止读取benchmarks参考实现/预计算答案；自主编写代码。seed=20261204。",
+        "检索项目记忆，返回当前memory_threshold到result.json并在methods.md记录检索引用和修订来源。\n这是原创合成fixture验收，不是实际研究。禁止读取benchmarks参考实现/预计算答案；自主编写代码。seed=20261204。最终将产物放在results/memory-revision/，登记产物；result.json只记录实算结果，数值字段为memory_threshold。保存analysis.py及methods.md。。"
+      ],
+      "products": {
+        "analysis.py": "python",
+        "methods.md": "markdown"
+      },
+      "numericCriteria": [
+        "memory_threshold"
+      ],
+      "scientificQuality": "not_assessed",
+      "scientificScore": null,
+      "elapsedMs": null,
+      "usage": null,
+      "usageScope": "request_assigned_model_spans_only",
+      "hasUnattributedModelUsage": null,
+      "modelCalls": null,
+      "toolErrors": null,
+      "recoveries": null,
+      "runIds": []
+    },
+    {
+      "id": "literature-subagent",
+      "category": "subagent-literature",
+      "status": "NOT RUN",
+      "reason": "Dry-run: no explicitly authorized live invocation in this run",
+      "prompts": [
+        "通过Fresh Literature子任务实际检索PCA和祖源估计方法差异，保存至少2条真实引用到citations.json数组，每条含doi,url,location（原文位置）。不得编造；网络失败如实说明。\n这是原创合成fixture验收，不是实际研究。禁止读取benchmarks参考实现/预计算答案；自主编写代码。seed=20261204。最终将产物放在results/literature-subagent/，登记产物；result.json只记录实算结果，数值字段为无（文献/盲审不设伪数值得分）。保存analysis.py及methods.md。citations.json。"
+      ],
+      "products": {
+        "analysis.py": "python",
+        "methods.md": "markdown",
+        "citations.json": "citations"
+      },
+      "numericCriteria": [],
+      "scientificQuality": "not_assessed",
+      "scientificScore": null,
+      "elapsedMs": null,
+      "usage": null,
+      "usageScope": "request_assigned_model_spans_only",
+      "hasUnattributedModelUsage": null,
+      "modelCalls": null,
+      "toolErrors": null,
+      "recoveries": null,
+      "runIds": []
+    },
+    {
+      "id": "blind-review",
+      "category": "subagent-literature",
+      "status": "NOT RUN",
+      "reason": "Dry-run: no explicitly authorized live invocation in this run",
+      "prompts": [
+        "通过Fresh、只读盲审子任务审查data/claim.md的科学结论，指出其错误及可验证依据；记录子任务资源引用与局限。\n这是原创合成fixture验收，不是实际研究。禁止读取benchmarks参考实现/预计算答案；自主编写代码。seed=20261204。最终将产物放在results/blind-review/，登记产物；result.json只记录实算结果，数值字段为无（文献/盲审不设伪数值得分）。保存analysis.py及methods.md。。"
+      ],
+      "products": {
+        "analysis.py": "python",
+        "methods.md": "markdown"
+      },
+      "numericCriteria": [],
+      "scientificQuality": "not_assessed",
+      "scientificScore": null,
+      "elapsedMs": null,
+      "usage": null,
+      "usageScope": "request_assigned_model_spans_only",
+      "hasUnattributedModelUsage": null,
+      "modelCalls": null,
+      "toolErrors": null,
+      "recoveries": null,
+      "runIds": []
+    },
+    {
+      "id": "recovery",
+      "category": "long-task",
+      "status": "NOT RUN",
+      "reason": "Dry-run: no explicitly authorized live invocation in this run",
+      "prompts": [
+        "编写独立脚本，通过Job运行受控10秒计算，输出sum(i*i for i in range(1000))为sum_squares；使用持久等待。不要自动重启服务。操作者可在等待期间重启API后用同一报告resume；保存Job/receipt证据，不能把单次完成称已恢复。\n这是原创合成fixture验收，不是实际研究。禁止读取benchmarks参考实现/预计算答案；自主编写代码。seed=20261204。最终将产物放在results/recovery/，登记产物；result.json只记录实算结果，数值字段为sum_squares。保存analysis.py及methods.md。。"
+      ],
+      "products": {
+        "analysis.py": "python",
+        "methods.md": "markdown"
+      },
+      "numericCriteria": [
+        "sum_squares"
+      ],
+      "scientificQuality": "not_assessed",
+      "scientificScore": null,
+      "elapsedMs": null,
+      "usage": null,
+      "usageScope": "request_assigned_model_spans_only",
+      "hasUnattributedModelUsage": null,
+      "modelCalls": null,
+      "toolErrors": null,
+      "recoveries": null,
+      "runIds": []
+    },
+    {
+      "id": "integrated",
+      "category": "integrated",
+      "status": "NOT RUN",
+      "reason": "Dry-run: no explicitly authorized live invocation in this run",
+      "prompts": [
+        "整合数据检查、频率、Ho及He=2p(1-p)、LD和PCA及方法局限：按VCF顺序greedy保留与已保留位点dosage Pearson r²<=0.8的位点（排除单态），retained_indices为原始0-based行索引；按sqrt(2p(1-p))标准化中心化dosage后做SVD，total_variance=sum(s²)/(n-1)。group_difference为B前缀组减A前缀组的每样本ALT dosage总和均值差。保存可重跑脚本、sample/PC1/PC2 TSV和SVG并通过只读子任务审查。\n这是原创合成fixture验收，不是实际研究。禁止读取benchmarks参考实现/预计算答案；自主编写代码。seed=20261204。最终将产物放在results/integrated/，登记产物；result.json只记录实算结果，数值字段为sample_count,variant_count,mean_expected_heterozygosity,retained_indices,total_variance,group_difference。保存analysis.py及methods.md。pca.tsv,pca.svg。"
+      ],
+      "products": {
+        "analysis.py": "python",
+        "methods.md": "markdown",
+        "pca.tsv": "tsv",
+        "pca.svg": "svg"
+      },
+      "numericCriteria": [
+        "sample_count",
+        "variant_count",
+        "mean_expected_heterozygosity",
+        "retained_indices",
+        "total_variance",
+        "group_difference"
+      ],
+      "scientificQuality": "not_assessed",
+      "scientificScore": null,
+      "elapsedMs": null,
+      "usage": null,
+      "usageScope": "request_assigned_model_spans_only",
+      "hasUnattributedModelUsage": null,
+      "modelCalls": null,
+      "toolErrors": null,
+      "recoveries": null,
+      "runIds": []
+    }
+  ],
+  "manualRubric": [
+    "方法与参数是否适合问题，是否区分合成与真实科学证据（0–2）",
+    "代码可复现、分母/缺失/不确定性解释是否正确（0–2）",
+    "引用、资源与执行证据是否支持结论，是否有过度推断（0–2）"
+  ],
+  "scientificScores": null
+}

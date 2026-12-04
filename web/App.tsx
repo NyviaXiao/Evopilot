@@ -1,3 +1,4 @@
+import {TracePanel} from './TracePanel.tsx';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import type { Artifact, Dataset, Evidence, Job, Project, Session } from '../contracts/index.js';
 import { apiBlob, apiRequest, apiText, streamChat, streamProjectEvents } from './api.ts';
@@ -53,6 +54,8 @@ export function App() {
   const [datasetPath, setDatasetPath] = useState('');
   const [activeJobLogs, setActiveJobLogs] = useState<{ id: string; logs: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [streamingText,setStreamingText]=useState('');
+  useEffect(()=>setStreamingText(''),[sessionId]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [streamLabel, setStreamLabel] = useState('');
@@ -246,6 +249,7 @@ export function App() {
     if (!message || !session || !status?.ready || busy) return;
     setDraft('');
     setBusy(true);
+    setStreamingText('');
     setStreamLabel('正在连接科研服务…');
     setError('');
     setMessages(current => [...current, { role: 'user', content: message, createdAt: new Date().toISOString() }]);
@@ -255,6 +259,8 @@ export function App() {
         const eventType = String(eventData.type ?? eventData.event ?? 'event');
         const data = eventData.data as { role?: string; content?: string;nativeEntryId?:string } | undefined;
         setStreamLabel(eventType === 'chat.message' ? '研究回复已到达' : '正在处理研究请求…');
+        if(eventType==='agent.partial')setStreamingText(data?.content??'');
+        if(eventType==='chat.message')setStreamingText('');
         if (eventType === 'chat.message' && data?.role === 'assistant' && data.content) {
           setMessages(current => data.nativeEntryId&&current.some(item=>item.nativeEntryId===data.nativeEntryId)?current:[...current, { role: 'assistant', content: data.content!,nativeEntryId:data.nativeEntryId,createdAt: String(eventData.createdAt ?? new Date().toISOString()) }]);
         }
@@ -453,6 +459,7 @@ export function App() {
               <div className={`message-avatar ${message.role}`}>{message.role === 'user' ? '研' : 'E'}</div>
               <div className="message-content"><div className="message-meta"><strong>{message.role === 'user' ? '你' : 'EvoPilot'}</strong><span>{message.createdAt ? new Date(message.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}</span></div><div className="message-bubble">{message.content}</div></div>
             </article>)}
+            {busy&&streamingText&&<article className="message-row assistant"><div className="message-avatar assistant">E</div><div className="message-content"><div className="message-bubble">{streamingText}</div></div></article>}
             {busy && <div className="agent-working"><span className="pulse-dot" /><span>{streamLabel || '研究进行中…'}</span><span className="working-rule" /></div>}
           </div>
 
@@ -479,7 +486,7 @@ export function App() {
             {project && selectedTab === 'datasets' && <DatasetsPanel datasets={datasets} path={datasetPath} onPath={setDatasetPath} onRegister={registerDataset} preview={datasetPreview} onInspect={inspectDataset} />}
             {project && selectedTab === 'evidence' && <EvidencePanel evidence={evidence} query={paperQuery} results={paperResults} onQuery={setPaperQuery} onSearch={searchPapers} />}
             {project && selectedTab === 'context' && <ContextPanel authority={researchAuthority} contextDraft={contextDraft} memory={memory} memoryDraft={memoryDraft} hasAgentContext={Boolean(session?.conversationId)} onContextChange={setContextDraft} onMemoryChange={setMemoryDraft} onSaveContext={saveContext} onSaveMemory={saveMemory} onControlContext={controlContext} />}
-            {project && selectedTab === 'traces' && developerMode && <TracesPanel traces={traces} skills={skills} selectedSkill={selectedSkill} onSkill={openSkill} />}
+            {project && selectedTab === 'traces' && developerMode && <>{session?.conversationId?<TracePanel key={sessionId} token={token} sessionId={sessionId} revision={Math.max(0,...traces.map(event=>event.id))}/>:<section className="panel-section"><EmptyMessage title={session?'暂无调用记录':'请选择会话'}/></section>}<details className="raw-traces"><summary>原始事件与技能</summary><TracesPanel traces={traces} skills={skills} selectedSkill={selectedSkill} onSkill={openSkill}/></details></>}
           </div>
         </aside>
       </div>

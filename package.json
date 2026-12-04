@@ -10,6 +10,8 @@
     "test": "node --experimental-transform-types --test tests/*.test.ts",
     "web": "vite --host 127.0.0.1",
     "benchmark": "node --experimental-transform-types benchmarks/run.ts",
+    "benchmark:plan": "node --experimental-transform-types benchmarks/live.ts",
+    "benchmark:core": "node --experimental-transform-types benchmarks/run.ts --only core-context,core-memory,core-memory-extension,core-subagent,core-api,core-codemode-recovery,core-unified-trace,context-builder,benchmark-contracts",
     "acceptance:live": "node --env-file-if-exists=.env --experimental-transform-types benchmarks/live.ts"
   },
   "dependencies": {

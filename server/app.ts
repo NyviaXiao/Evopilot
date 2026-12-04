@@ -5,6 +5,7 @@ import path from 'node:path';
 import Fastify, { type FastifyInstance } from 'fastify';
 import type { AgentEvent, AgentServices, Artifact, Dataset, Evidence, ExecutionSpec, Job, Project, Session } from '../contracts/index.ts';
 import { resolveWorkspacePath } from '../scientific/workspace.ts';
+import {registerTraceApi,type TraceApi} from './trace.ts';
 import {registerDeepApi,type DeepApi} from './deep.ts';
 import {publicEvent} from './projection.ts';
 
@@ -56,6 +57,7 @@ export interface AppServices extends AgentServices {
 }
 
 export interface AppDependencies {
+  trace?:TraceApi;
   deep?:DeepApi;
   apiToken: string;
   registry: AppRegistry;
@@ -111,7 +113,7 @@ const jobBody = {
 
 export function createApp(dependencies: AppDependencies): FastifyInstance {
   if (!dependencies.apiToken) throw new Error('API_TOKEN is required.');
-  const app = Fastify({ logger: false, bodyLimit: 1024 * 1024 });
+  const app = Fastify({ logger: false, forceCloseConnections:true, bodyLimit: 1024 * 1024 });
 
   app.addHook('onRequest', async (request, reply) => {
     if (!request.url.startsWith('/api')) return;
@@ -399,5 +401,6 @@ export function createApp(dependencies: AppDependencies): FastifyInstance {
   });
 
   if(dependencies.deep)registerDeepApi(app,dependencies.registry,dependencies.deep);
+  if(dependencies.trace)registerTraceApi(app,dependencies.registry,dependencies.trace);
   return app;
 }

@@ -1,0 +1,203 @@
+
+> evopilot@3.0.0 test
+> node --experimental-transform-types --test tests/*.test.ts
+
+(node:23256) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ skill discovery lists descriptions and loads full skill content on demand (112.3585ms)
+✔ skill resource loading stays within its selected skill directory (19.9162ms)
+✔ memory saves as Markdown and search returns only matching lines (517.7449ms)
+(node:47120) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ runtime readiness explains missing model configuration without opening a model session (67.6782ms)
+✔ research state persists in a native conversation document and appears in the budgeted context view (638.1231ms)
+✔ native Code Mode executes a nested deferred research tool in its sandbox (1940.6697ms)
+✔ agent memory search uses the configured hybrid store without literal query overlap (1421.8867ms)
+✔ trusted Python REPL retains variables, captures native child output, saves cells, and supports reset/close (4780.8354ms)
+✔ large model-facing tool outputs remain fully readable through a resource reference (1468.1552ms)
+✔ native approval parks a deferred job call, reloads its memo, and submits the exact approved operation (1013.2575ms)
+✔ runtime persists a session and runs it through Pi Durable with a configured provider (102.5434ms)
+✔ concurrent session opens share one Pi Durable harness (23.4693ms)
+✔ a parked job wait is signaled by Pi Durable after the runtime reopens (338.4735ms)
+✔ Pi child conversations run a profile and native reset starts a fresh context (344.8612ms)
+✔ completed background children release their native concurrency slot (100.4491ms)
+✔ a child answer that violates its profile result contract is reported as failed (53.6056ms)
+(node:33304) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ closing the application disconnects its active SSE without requiring a browser disconnect (659.0634ms)
+✔ API requires bearer auth and creates persistent projects and sessions (73.6649ms)
+✔ chat is streamed over authenticated SSE and user messages enter history (81.954ms)
+✔ project resources, job actions, memory, skills, evidence, traces, and context controls are exposed (87.8986ms)
+✔ dataset registration inspects workspace files and blocks paths outside the project (125.9095ms)
+✔ artifact previews are bounded to the project workspace and use safe headers (120.4008ms)
+✔ project event SSE replays persisted events and requires bearer authorization (49.8119ms)
+(node:5524) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 16 distinct live tasks and independent synthetic reference (20.6297ms)
+✔ scoring checks numeric values, source content, and parseable products rather than file existence (4.2505ms)
+✔ absent trace stays null and never borrows global session usage (1.8575ms)
+✔ usage selects requested runs and linked child runs exactly once, excluding tool billing and sibling tasks (0.715ms)
+✔ default live entry is a credential-free no-network NOT RUN report in three formats (823.5457ms)
+✔ memory capability requires successful task-owned tool evidence, not a numeric claim or sibling call (0.7628ms)
+✔ resume observes native done status without resubmitting a model request (1427.9397ms)
+(node:36564) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ production bootstrap connects persistent API resources without silently enabling host execution or fake inference (613.832ms)
+✔ successful process with missing output reports validation failure and still delivers completion (4796.1974ms)
+✔ explicitly disabled model cannot inherit ambient provider configuration (85.7621ms)
+(node:10872) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ browser connects, creates a study, streams a real API event, and displays project data (11810.7649ms)
+(node:1388) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ context projection accounts for rendered overhead and reports mandatory HOT overflow (3.4896ms)
+(node:30500) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ HTTP child lifecycle uses native submissions, session ownership, resources, and stable recovery (1205.8186ms)
+(node:47924) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ native Code Mode replay reuses a committed nested result after restart (2595.7391ms)
+(node:8176) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ full projection protects HOT context and reports optional sources omitted by budget (7.447ms)
+✔ tool-result UTF-8 byte pages join without replacement characters and reject continuation-byte offsets (3693.3945ms)
+✔ resource reader applies child policy, project identity, UTF-8-safe result lookup, and scoped memory metadata (306.8707ms)
+✔ explicit job grants permit reviewer read access, artifacts inherit authorized jobs, and active jobs stay session scoped (65.5525ms)
+✔ native provider request selects relevant dataset/evidence and avoids common-word skill matches (212.6658ms)
+✔ native GenerationTask prunes only a superseded read result and the provider can recover its full archive (702.3641ms)
+✔ native manual compaction records verified continuity and a new user task wins afterward (932.3783ms)
+✔ native automatic overflow compaction invokes the same continuity hook and resumes generation (197.7168ms)
+✔ pruning leaves tool call/result pairing intact and archives only when the reference saves tokens (300.404ms)
+✔ Selective retains confirmed HOT constraints even without query word overlap (183.7912ms)
+✔ missing authorized output is reported without preventing the next model request (75.4048ms)
+(node:46444) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ memory tools use the binding project and authorized scopes for every action (1697.712ms)
+✔ read-only memory extension does not publish write tools and absent capability denies reads (37.0725ms)
+✔ native compaction flush saves only an explicitly requested durable user memory (74.5576ms)
+(node:48232) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ keyword search returns short scientific terms and mixed Chinese-English queries (2197.4624ms)
+✔ strict candidates stay ahead of relaxed candidates and unrelated queries stay empty (204.1666ms)
+✔ keyword and hybrid retrieval respect scopes and merge FTS and LIKE hits by stable chunk id (184.4813ms)
+✔ curation reads stable ids, makes repeated saves idempotent, preserves explicit correction history, and deletes (1600.5627ms)
+✔ incremental indexing reuses unchanged chunk vectors and query embeddings until model identity changes (174.2857ms)
+✔ embedding indexing keeps concurrent requests bounded (36.509ms)
+✔ legacy appended and manually authored Markdown items can be read, updated, and deleted by returned id (705.6224ms)
+✔ LIKE search treats underscore as a literal query character (74.5867ms)
+(node:47936) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ native child policies, fork history, typed references, session bindings, and recovery survive reopen (972.3116ms)
+✔ model-side launch and wait park on native Pi tasks and collect a child result (261.2364ms)
+✔ real runtime keeps a Fresh Reviewer read-only, omits unrelated context, and enforces native maxTurns (555.5984ms)
+✔ native model wait survives a Harness restart and resumes the same child submission (172.5182ms)
+✔ model-side subagent_cancel aborts native child work and reports cancellation (125.6936ms)
+✔ restored legacy queued submissions wait on native Pi tasks and complete without duplicate children (5096.2745ms)
+(node:43688) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ deep application connects memory curation/search and scoped harness view without live inference (1006.4767ms)
+✔ public job and event views omit environment secret values without changing persisted execution input (0.5989ms)
+✔ session research API edits native state and reset preserves saved research facts (192.4385ms)
+(node:16832) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ approval requests persist, deduplicate by task key, and grant only their exact operation once (92.5048ms)
+✔ execution approval is bound to pre-approval input identity (2727.7058ms)
+(node:18280) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ evidence metadata migrates old rows and survives Registry reopen (166.3894ms)
+(node:33312) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ pre-execution input identity change prevents idempotent reuse (6340.1945ms)
+✔ changes made while a job is running mark its provenance incomplete (3983.3284ms)
+(node:18196) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ parallel identical submits preserve the detached worker launch window (5259.8335ms)
+(node:42660) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ one missing job output does not prevent other valid outputs from being registered (145.2523ms)
+(node:34940) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ periodic reconciliation retries a failed completion delivery without manual polling (5420.1227ms)
+✔ close waits for an in-flight outbox delivery before the Registry can close (3043.2987ms)
+(node:20272) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ memory indexing chunks Markdown with source line ranges and overlap (2.464ms)
+✔ memory search incrementally updates and deletes FTS rows while keeping scope and provenance (491.7532ms)
+✔ memory source sync indexes root MEMORY.md and removes deleted files (92.3771ms)
+✔ configured embedding provider enables hybrid recall from real vectors (44.6754ms)
+✔ memory provenance survives an index rebuild in authoritative Markdown frontmatter (56.3951ms)
+✔ memory upsert rejects an existing directory junction outside the workspace (29.9645ms)
+(node:23876) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ skill discovery recursively reads YAML frontmatter and preserves progressive resources (248.213ms)
+✔ a broken skill file does not hide valid sibling skills (61.0341ms)
+✔ resource reads reject symlinks which escape the selected skill directory (279.1069ms)
+(node:28840) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ declared relative inputs and outputs use the job cwd while staying inside its project (5555.2196ms)
+✔ recovered native assistant events are idempotent by project session and native entry identity (57.2728ms)
+(node:35996) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ registry persists scientific records and research state in SQLite (97.2192ms)
+✔ workspace resolution rejects symlink traversal outside the real workspace (13.8383ms)
+(node:45608) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ detached job is idempotent, survives service restart, and stores logs and receipt (5162.9679ms)
+✔ CPU allocation rejects work beyond the host budget and memory requests fail explicitly (2321.4353ms)
+✔ cancellation stops the job process tree and writes a cancelled receipt (1363.7633ms)
+✔ receipt committed during a worker identity probe remains authoritative (45.162ms)
+(node:2196) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Linux preparation scripts never install software or terminate a process (14.8646ms)
+✔ production launcher uses the loopback server and reserves a private PID record (8.1927ms)
+(node:25372) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ memory embedding defaults to keyword and configured OpenAI embeddings use the server key (287.5942ms)
+(node:38908) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ explicit fixture provider drives real Pi write/edit/bash Python execution and hashed artifact registration (1864.8535ms)
+(node:31572) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ native catalog selection and custom boundary fail clearly without inference (9.3165ms)
+✔ real Pi HTTP adapter streams tools and usage, bounds 429 retry, and shares compatible embeddings (660.1261ms)
+(node:48124) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Python REPL timeout terminates the kernel before a fresh namespace starts (2957.2921ms)
+(node:13816) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ running computation survives the submitting API process exiting; outputs are registered after recovery (4938.9756ms)
+(node:44408) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ synthetic VCF produces real LD-pruned PCA coordinates, diversity and SVG (3854.9496ms)
+(node:48428) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ inspection limits reject an oversized single VCF header line before accumulating it (154.0666ms)
+✔ VCF inspection stops counting bytes after the complete sample header (68.103ms)
+✔ JSON validation refuses documents above its memory bound (458.4179ms)
+✔ dataset identities and artifact input fingerprints use content hashes (215.8346ms)
+✔ full-text response reads stop at the documented byte bound (29.4694ms)
+✔ search responses above the byte bound are rejected (8.6064ms)
+(node:23728) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ scientific services register real data/output hashes and reject outside project paths (189.534ms)
+(node:16304) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ bounded VCF inspection preserves unknown build and reports actual sample names (53.6878ms)
+✔ PLINK inspection checks all companion files (40.1058ms)
+✔ validation reports nonempty output but does not claim scientific correctness (107.3438ms)
+✔ environment reports real Node version and missing software explicitly (374.9891ms)
+✔ Europe PMC network boundary checks status and keeps source identifiers (28.5289ms)
+(node:5036) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ native trace deduplicates replayed Code Mode receipts and retains actual Usage after reopen (878.8214ms)
+✔ Usage preserves cache buckets and distinguishes billed cost from unknown zero catalog placeholders (0.577ms)
+✔ authenticated trace export links native background children and omits private event payloads (714.7106ms)
+✔ local HTTP provider drives native Code Mode and foreground child with measured response Usage (2890.4564ms)
+ℹ tests 119
+ℹ suites 0
+ℹ pass 119
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 22336.0509

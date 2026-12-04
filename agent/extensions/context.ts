@@ -8,7 +8,7 @@ import type { AgentServices, Job } from '../../contracts/index.ts';
 import { estimateMessageTokens, estimateTokens, buildContextProjection, renderContextProjection, ResearchStateDoc, type ContextProjection, type ContextSource, type ContextBudgetInput } from '../context.ts';
 import type { ContextPolicy, ConversationBinding, ResourceCatalog } from '../harness-policy.ts';
 import type { MemoryStore, SkillSummary } from '../resources.ts';
-import { createResourceReader, type ResourcePage } from '../resource-reader.ts';
+import { createResourceReader, ResourceAccessError, type ResourcePage } from '../resource-reader.ts';
 import { pruneSupersededReadResults, type PrunedToolResult } from '../pruning.ts';
 
 export const RESEARCH_CONTEXT_SECTION = 'evopilot-research-context';
@@ -24,6 +24,7 @@ const warmFields = new Set(['research_decisions', 'dataset_refs', 'evidence_refs
 
 export interface ContextProjectionEvent {
   conversationId: ConversationId;
+  taskId: string;
   binding: ConversationBinding;
   projection: ContextProjection;
   pruned: PrunedToolResult[];
@@ -31,9 +32,11 @@ export interface ContextProjectionEvent {
 
 export interface ContextCompactionEvent {
   conversationId: ConversationId;
+  taskId: string;
   binding: ConversationBinding;
   reason: 'manual' | 'threshold' | 'overflow';
   firstKept: number;
+  missingResourceRefs?: string[];
   sourceEntryIds: string[];
   preservedHotIds: string[];
   resourceRefs: string[];
@@ -199,8 +202,13 @@ export function createContextExtension(options: ContextExtensionOptions): {
     else if (saved?.continuity?.task) sources.push({ id: 'task:continuity', title: 'Preserved task objective', layer: 'hot', priority: 110, content: saved.continuity.task });
 
     for (const ref of binding.policy.resourceRefs) {
-      const page = await resourceReader.readResource(binding.projectId, ref, 0, RESOURCE_PREVIEW_CHARS, binding, conversationId, context);
-      sources.push({ id: `resource:${ref}`, title: 'Explicit task resource', layer: 'hot', priority: 105, content: { preview: page.content, ...(page.nextOffset === undefined ? {} : { nextOffset: page.nextOffset }) }, resourceRef: ref });
+      try {
+        const page = await resourceReader.readResource(binding.projectId, ref, 0, RESOURCE_PREVIEW_CHARS, binding, conversationId, context);
+        sources.push({ id: `resource:${ref}`, title: 'Explicit task resource', layer: 'hot', priority: 105, content: { preview: page.content, ...(page.nextOffset === undefined ? {} : { nextOffset: page.nextOffset }) }, resourceRef: ref });
+      } catch(error) {
+        if(!(error instanceof ResourceAccessError)||error.statusCode!==404)throw error;
+        sources.push({id:`resource:${ref}`,title:'Missing task resource',layer:'hot',priority:105,content:{unavailable:true,reason:'Resource no longer exists; request an updated reference.'},resourceRef:ref});
+      }
     }
 
     if (saved?.continuity) {
@@ -216,7 +224,7 @@ export function createContextExtension(options: ContextExtensionOptions): {
       for (const [key, value] of Object.entries(state)) {
         const score = relevanceScore(query, `${key} ${JSON.stringify(value)}`);
         const layer = hotFields.has(key) ? 'hot' : warmFields.has(key) ? 'warm' : 'retrieved';
-        if (binding.policy.history !== 'main' && score === 0) continue;
+        if (binding.policy.history !== 'main' && layer !== 'hot' && score === 0) continue;
         if (layer !== 'hot' && score === 0) continue;
         const resourceRef = `research-state://${conversationId}/${encodeURIComponent(key)}`;
         sources.push({ id: `research-state:${key}`, title: `Research state: ${key}`, layer, priority: layer === 'hot' ? 100 : layer === 'warm' ? 70 : 25, content: { [key]: value }, resourceRef });
@@ -363,7 +371,7 @@ export function createContextExtension(options: ContextExtensionOptions): {
             return { ...message, sections: { ...message.sections, [RESEARCH_CONTEXT_SECTION]: section } };
           });
           if (!replaced) throw new Error(`Pi request did not contain the ${RESEARCH_CONTEXT_SECTION} prompt section.`);
-          await options.onProjection?.({ conversationId: api.conversationId, binding: data.binding, projection, pruned: projectedMessages.pruned });
+          await options.onProjection?.({ conversationId: api.conversationId, taskId:String(api.taskId), binding: data.binding, projection, pruned: projectedMessages.pruned });
           return { messages };
         },
       }),
@@ -383,8 +391,12 @@ export function createContextExtension(options: ContextExtensionOptions): {
           }
           for (const ref of saved?.continuity?.resourceRefs ?? []) if (resourceAllowed(binding.policy, ref)) refs.add(ref);
           const sourceEntryIds = compaction.entries.map((entry) => String(entry.id));
-          const resourceRefs = [...refs];
-          for (const ref of resourceRefs) await resourceReader.validateResourceRef(binding.projectId, ref, context, binding.policy, api.conversationId);
+          const resourceRefs:string[]=[];
+          const missingResourceRefs:string[]=[];
+          for(const ref of refs){
+            try{await resourceReader.validateResourceRef(binding.projectId,ref,context,binding.policy,api.conversationId);resourceRefs.push(ref);}
+            catch(error){if(!(error instanceof ResourceAccessError)||error.statusCode!==404)throw error;missingResourceRefs.push(ref);}
+          }
           const currentTask = currentQuery(activeContext.messages, binding.task);
           const task = binding.task ?? (currentTask || (typeof state.objective === 'string' ? state.objective : saved?.continuity?.task));
           const continuity = {
@@ -403,8 +415,10 @@ export function createContextExtension(options: ContextExtensionOptions): {
           }
           await options.onCompaction?.({
             conversationId: api.conversationId,
+            taskId:String(api.taskId),
             binding,
             reason: compaction.reason,
+            missingResourceRefs,
             firstKept: compaction.firstKept,
             sourceEntryIds,
             preservedHotIds: [...(binding.task ? ['task:delegated'] : task ? ['task:continuity'] : []), ...continuity.hotKeys.map((key) => `research-state:${key}`)],

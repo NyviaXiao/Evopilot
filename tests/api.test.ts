@@ -6,6 +6,19 @@ import { test } from 'node:test';
 import type { Artifact, Dataset, Evidence, Job, Project, Session } from '../contracts/index.ts';
 import { createApp, type AppDependencies } from '../server/app.ts';
 
+test('closing the application disconnects its active SSE without requiring a browser disconnect',async()=>{
+ const deps=dependencies();const project=deps.registry.createProject('shutdown fixture');
+ deps.registry.appendEvent(project.id,undefined,'fixture.ready',{});
+ const app=createApp(deps);await app.listen({host:'127.0.0.1',port:0});
+ const address=app.server.address();assert.ok(address&&typeof address!=='string');
+ const controller=new AbortController();
+ try{
+  const response=await fetch(`http://127.0.0.1:${address.port}/api/projects/${project.id}/events`,{headers:{authorization:'Bearer test-token'},signal:controller.signal});
+  assert.equal(response.status,200);
+  await Promise.race([app.close(),new Promise<never>((_resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('SSE prevented shutdown')),1500);timer.unref();})]);
+ }finally{controller.abort();await app.close();}
+});
+
 function dependencies(workspace = 'C:/workspace/project-1', artifactPath?: string): AppDependencies {
   const projects: Project[] = [];
   const sessions: Session[] = [];

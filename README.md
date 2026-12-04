@@ -1,6 +1,8 @@
 # EvoPilot 3.0
 
-群体遗传学研究 Coding Agent 工作空间。React/Vite + Fastify 模块化后端，直接依赖 Pi Durable 1.7.0；不自建 Agent Loop 或第二套持久化编排。当前核心 Harness 优化及验收见 [核心开发记录](docs/development/CORE_STATUS.md)，前轮记录保留在 [深度开发记录](docs/development/DEEP_STATUS.md)，上游版本和迁移方式见 [来源账本](docs/upstream/SOURCE_MIGRATION.md)。
+群体遗传学研究 Coding Agent 工作空间。React/Vite + Fastify 模块化后端，直接依赖 Pi Durable 1.7.0；不自建 Agent Loop 或第二套持久化编排。本轮交付与真实验证范围见 [最终工程记录](docs/development/FINAL_ENGINEERING.md)。此前 [核心开发记录](docs/development/CORE_STATUS.md)、[深度开发记录](docs/development/DEEP_STATUS.md)保留；上游版本和迁移方式见 [来源账本](docs/upstream/SOURCE_MIGRATION.md)。
+
+模型接入与免费 GLM 示例见 [模型配置](docs/MODELS.zh-CN.md)，观测与导出见 [调用轨迹](docs/TRACE.zh-CN.md)，16 项科研任务及评分见 [Benchmark](docs/BENCHMARK.zh-CN.md)，服务器操作见 [中文 Linux 分步部署](docs/LINUX.zh-CN.md)。
 
 ## 本地启动
 
@@ -20,11 +22,11 @@ npm run web
 
 部署本地生产构建时运行 `npm run build` 后再运行 `npm run dev`，后端会同时提供 `dist` 页面和 API，访问 http://127.0.0.1:3000。此时不需要另开 Vite。远程服务器应使用实际受控账号/容器和已配置 TLS 的访问入口，不能直接开放宿主执行权限。
 
-真实模型推理需明确填写 `EVOPILOT_PROVIDER`、`EVOPILOT_MODEL` 和对应 API Key；支持的实际模型以所固定 Pi AI 版本的提供商目录为准。未配置时，项目、会话、数据/产物浏览仍可使用，模型聊天明确返回不可用，不会降级成演示答案。项目中测试所用 faux provider 仅供确定性框架测试，绝不是科学 Agent 端到端实测。
+真实模型推理需通过 YAML 的 `model` 或成对的 `EVOPILOT_PROVIDER`、`EVOPILOT_MODEL` 明确选择，并配置对应服务端 API Key。支持原生目录及完整声明的 GLM / OpenAI-compatible 模型；成对环境选择覆盖 YAML，使用 YAML 自定义模型时应清空旧选择变量。未配置时，项目、会话、数据/产物浏览仍可使用，模型聊天明确返回不可用，不会降级成演示答案。项目中测试所用 faux provider 仅供确定性框架测试，绝不是科学 Agent 端到端实测。
 
 默认禁止执行。通过 `EVOPILOT_CONFIG` 指向服务器配置文件（示例为 `environments/evopilot.example.yaml`），选择 `execution.mode`、共享只读数据根、模型、上下文预算及子线程 Profile。模型密钥仍由提供商环境变量读取，不写入配置文件。
 
-记忆检索默认使用本地关键词搜索。可在服务器 YAML 显式设置 `memory.embeddings.provider: openai` 开启混合语义检索；该模式会把项目记忆的索引文本片段和查询发送到 OpenAI Embeddings API，并仅从服务器环境读取 `OPENAI_API_KEY`。服务端请求或响应错误会直接报告，不会静默退回关键词模式。
+记忆检索默认使用本地关键词搜索。可在服务器 YAML 显式设置 `memory.embeddings` 开启 OpenAI 或兼容服务的混合检索；此时记忆文本与查询会发送至所选服务，凭证从配置的服务器环境变量读取。服务端请求或响应错误会直接报告，不会静默退回关键词模式。
 
 `trusted-dedicated` 在专用可信账号权限下运行原生编码工具与独立 Job，路径检查不等于操作系统隔离；CPU 仅协作分配，显式 `memoryMb` 请求拒绝。`docker` 使用实际 Linux Docker daemon 和已安装镜像，配置 `execution.image`，以只读根文件系统、工作区可写挂载、共享数据只读挂载、禁网及 cgroup CPU/内存运行。应用不会自动安装或拉取镜像。Windows 本机尚未实测 Linux Docker 后端。旧环境变量 `EVOPILOT_ALLOW_HOST_EXECUTION=true` 对应 `trusted-dedicated`；配置文件中的执行模式优先。
 
@@ -45,7 +47,7 @@ npm test
 npm run benchmark
 ```
 
-Benchmark 输出真实子进程的退出状态、耗时、环境和日志到 `benchmarks/results/`。Token 无实测时为 null。`benchmarks/fixtures/tiny.vcf` 是明确标识的原创合成数据；`benchmarks/analyze.py` 对其实际做 LD pruning、NumPy SVD PCA、按位点杂合度和 SVG 绘图，不宣称它是一般生产 VCF pipeline 或真实群体研究证据。
+Benchmark 输出真实子进程的退出状态、耗时、环境和日志到 `work/final-benchmark/`，历史 `benchmarks/results/` 保留。可用 `npm run benchmark:core` 单跑核心工程组。`npm run benchmark:plan` 默认仅生成 16 项科研任务的 NOT RUN 报告，无模型调用；真实调用必须显式 `--run`。JSON/CSV/Markdown 分开记录工程 fixture 与真实模型结果，未测量的值为 null。`benchmarks/fixtures/tiny.vcf` 是明确标识的原创合成数据；`benchmarks/analyze.py` 对其实际做 LD pruning、NumPy SVD PCA、按位点杂合度和 SVG 绘图，不宣称它是一般生产 VCF pipeline 或真实群体研究证据。
 
 独立进程恢复测试会退出提交 API 子进程，再接管仍运行的真实计算，验证输出、幂等与 outbox。该测试不保证断电后恢复任意程序内存。GNU Parallel、PLINK、bcftools、R 以及 Linux systemd/cgroup 的实测必须在实际安装的服务器上进行，不能用本机 Python 结果替代。
 

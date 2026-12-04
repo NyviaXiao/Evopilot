@@ -20,6 +20,7 @@ import { createPolicyExtension } from './extensions/policy.ts';
 import { createToolOutputExtension } from './extensions/tool-output.ts';
 import { createContextExtension } from './extensions/context.ts';
 import { createMemoryExtension } from './extensions/memory.ts';
+import {createTraceService,type UnifiedTrace,type TraceSubmission} from './trace.ts';
 import { createSubagentService } from './extensions/subagent.ts';
 import { JOB_COMPLETED, APPROVAL_RESOLVED } from './signals.ts';
 import type { ExecutionMode } from '../execution/environment.ts';
@@ -27,7 +28,7 @@ import { PythonReplManager } from './python-repl.ts';
 import { resolveWorkspacePath } from '../scientific/workspace.ts';
 import { MAIN_CONTEXT_POLICY, type ConversationBinding, type ResourceCatalog } from './harness-policy.ts';
 import { SessionBindingDoc, readSessionBinding, writeSessionBinding } from './session-binding.ts';
-import type { Conversation, ConversationId, Cursor, EntryRecord, ModelRef, ConversationView, JsonObject } from '@earendil-works/pi-durable';
+import type { LiveState, Conversation, ConversationId, Cursor, EntryRecord, ModelRef, ConversationView, JsonObject } from '@earendil-works/pi-durable';
 import { discoverSkills, openMemoryStore, readMemory, readSkill, readSkillResource, saveMemory, type MemoryStore, type MemoryStoreOptions, type SkillSummary } from './resources.ts';
 import { ResearchStateDoc, writeResearchState, type ContextProjection } from './context.ts';
 import { DEFAULT_SUBAGENT_PROFILES, type SubagentContextMode, type SubagentMode, type SubagentProfile, type SubagentRecord } from './subagents.ts';
@@ -76,6 +77,7 @@ export interface RuntimeEvent {
 }
 
 export interface AgentRuntime {
+ trace(conversationId:string,submissions?:TraceSubmission[]):Promise<UnifiedTrace>;
  status(): Promise<AgentReadiness>;
  start(): Promise<void>;
  openSession(input: { projectId: string; sessionId: string; conversationId?: string }): Promise<string>;
@@ -325,14 +327,15 @@ export function createAgentRuntime(options: AgentRuntimeOptions): AgentRuntime {
    return textResult({ scriptPath: join(cwd, scriptRelativePath), ...result, state: 'In-memory variables are lost when the server restarts.' });
   },
  });
+ const traceService=createTraceService({getHarness:open,binding:contextFor,emit:options.services.emit});
  const contextService = createContextExtension({
   getHarness: open, getBinding: contextFor, services: options.services, catalog: options.resourceCatalog, models,
   getMemory: memoryStore, listSkills, readSkill: readSkillForProject, readSkillResource: readSkillResourceForProject,
   listJobs: options.listJobs, researchState:options.researchState, dataDir: options.dataDir, contextReserveTokens: options.contextReserveTokens,
-  onProjection:({conversationId,binding,projection,pruned})=>{
+  onProjection:({conversationId,taskId,binding,projection,pruned})=>{
    const {selected, ...budget}=projection;
-   options.services.emit(binding.projectId,binding.sessionId,'context.selected',{conversationId:String(conversationId),...budget,selected:selected.map(({id,title,layer,resourceRef,estimatedTokens})=>({id,title,layer,resourceRef,estimatedTokens}))});
-   if(pruned.length)options.services.emit(binding.projectId,binding.sessionId,'context.pruned',{conversationId:String(conversationId),resources:pruned});
+   options.services.emit(binding.projectId,binding.sessionId,'context.selected',{conversationId:String(conversationId),taskId,...budget,selected:selected.map(({id,title,layer,resourceRef,estimatedTokens})=>({id,title,layer,resourceRef,estimatedTokens}))});
+   if(pruned.length)options.services.emit(binding.projectId,binding.sessionId,'context.pruned',{conversationId:String(conversationId),taskId,resources:pruned});
   },
   onCompaction:({conversationId,binding,...event})=>options.services.emit(binding.projectId,binding.sessionId,'context.compacting',{conversationId:String(conversationId),...event}),
  });
@@ -456,11 +459,18 @@ export function createAgentRuntime(options: AgentRuntimeOptions): AgentRuntime {
    setup = (async () => {
     const binding=await contextFor(conversation.id,CONTEXT);
     const watch = await conversation.watch(CONTEXT);
+    let lastPartial="";
     const publish = (view: ConversationView) => {
+     const live=view.docs["pi.live"] as unknown as LiveState|undefined;
+     const partial=messageText(live?.generation?.message?.content);
+     if(!binding.parentConversationId&&partial!==lastPartial){
+      lastPartial=partial;
+      for(const listener of conversationListeners.get(conversationId)??[])listener({type:"agent.partial",data:{conversationId,content:partial}});
+     }
      const latestEntryId = view.entries.at(-1)?.id;
      const event = {
       type: 'agent.update',
-      data: { ...view, ...(latestEntryId !== undefined ? { nativeEntryId: String(latestEntryId) } : {}) },
+      data: {conversationId, entryCount:view.entries.length, ...(latestEntryId !== undefined ? { nativeEntryId: String(latestEntryId) } : {}) },
      };
      options.services.emit(projectId, sessionId, event.type, event.data);
      for (const listener of conversationListeners.get(conversationId) ?? []) listener(event);
@@ -499,7 +509,7 @@ export function createAgentRuntime(options: AgentRuntimeOptions): AgentRuntime {
  }
 
  function extensionsForProfile(profile: SubagentProfile, includeDelegation = false) {
-  const selected = [contextExtension, policyExtension, toolOutputExtension, resourceExtension, toolSearchExtension, codemodeExtension];
+  const selected = [traceService.extension,contextExtension, policyExtension, toolOutputExtension, resourceExtension, toolSearchExtension, codemodeExtension];
   if (profile.capabilities.includes('skills')) selected.push(skillsExtension);
   if (profile.capabilities.includes('memory')) {
    selected.push(profile.readOnly?memoryReadOnlyExtension:memoryExtension);
@@ -537,7 +547,7 @@ export function createAgentRuntime(options: AgentRuntimeOptions): AgentRuntime {
  });
  const subagentExtension=subagentService.extension;
 
- const extensions = [contextExtension, policyExtension, toolOutputExtension, resourceExtension, toolSearchExtension, codemodeExtension, pythonReplExtension, skillsExtension, memoryExtension, scientificExtension, executionExtension, literatureExtension, subagentExtension, ...(artifactWriteExtension?[artifactWriteExtension]:[]), ...(codingExtension ? [codingExtension] : [])];
+ const extensions = [traceService.extension,contextExtension, policyExtension, toolOutputExtension, resourceExtension, toolSearchExtension, codemodeExtension, pythonReplExtension, skillsExtension, memoryExtension, scientificExtension, executionExtension, literatureExtension, subagentExtension, ...(artifactWriteExtension?[artifactWriteExtension]:[]), ...(codingExtension ? [codingExtension] : [])];
  for (const extension of extensions) registry.install(extension);
  registry.install(memoryReadOnlyExtension);
 
@@ -599,6 +609,7 @@ export function createAgentRuntime(options: AgentRuntimeOptions): AgentRuntime {
  }
 
  return {
+  trace:(conversationId,submissions)=>traceService.snapshot(conversationId,submissions),
   status: readyStatus,
   async start() { await open(); },
   async openSession({ projectId, sessionId, conversationId }) {
@@ -635,6 +646,7 @@ export function createAgentRuntime(options: AgentRuntimeOptions): AgentRuntime {
    }
    try {
     const submission = await conversation.submit({ type: 'input', content: prompt, requestId }, CONTEXT);
+    await traceService.recordSubmission({projectId,sessionId,conversationId,submissionId:String(submission.id),requestId});
     const settled = await submission.wait(CONTEXT);
     if (settled.status !== 'done' || !('answer' in settled) || !settled.answer) {
      throw new Error(`Pi Durable submission ended without an answer (${settled.status}${'reason' in settled ? `: ${settled.reason}` : ''}).`);

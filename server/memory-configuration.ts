@@ -1,7 +1,6 @@
 import type { MemoryStoreOptions } from '../agent/resources.ts';
 import type { AppConfiguration } from './configuration.ts';
 
-const OPENAI_EMBEDDINGS_ENDPOINT = 'https://api.openai.com/v1/embeddings';
 const DEFAULT_OPENAI_EMBEDDING_MODEL = 'text-embedding-3-small';
 
 export function createMemoryStoreOptions(
@@ -10,15 +9,17 @@ export function createMemoryStoreOptions(
  const embedding = configuration.memory?.embeddings;
  if (!embedding) return {};
 
- const apiKey = process.env.OPENAI_API_KEY;
- if (!apiKey?.trim()) throw new Error('memory.embeddings requires OPENAI_API_KEY in the server environment.');
+ const keyEnv = embedding.keyEnv ?? 'OPENAI_API_KEY';
+ const apiKey = process.env[keyEnv];
+ if (!apiKey?.trim()) throw new Error(`memory.embeddings requires ${keyEnv} in the server environment.`);
 
  const model = embedding.model ?? DEFAULT_OPENAI_EMBEDDING_MODEL;
+ const baseURL = (embedding.baseURL ?? 'https://api.openai.com/v1').replace(/\/$/, '');
  return {
   embed: {
-   id: `openai:${model}`,
+   id: embedding.baseURL ? `${embedding.provider}:${baseURL}:${model}` : `openai:${model}`,
    async embed(input: string): Promise<number[]> {
-    const response = await fetch(OPENAI_EMBEDDINGS_ENDPOINT, {
+    const response = await fetch(`${baseURL}/embeddings`, {
      method: 'POST',
      headers: {
       Authorization: `Bearer ${apiKey}`,

@@ -44,7 +44,7 @@ export function createMemoryExtension(options: MemoryExtensionOptions): Extensio
    const { binding, scopes } = await checkAccess(api.conversationId, context, scope);
    const store = await options.storeForProject(binding.projectId);
    const hits = await store.search(query, { scopes, ...(limit === undefined ? {} : { limit }) });
-   options.onEvent?.(binding, 'memory.searched', { resultCount: hits.length, scopes });
+   options.onEvent?.(binding, 'memory.searched', {conversationId:String(api.conversationId),taskId:String(api.taskId), resultCount: hits.length, scopes });
    return textResult(hits);
   },
  });
@@ -57,7 +57,7 @@ export function createMemoryExtension(options: MemoryExtensionOptions): Extensio
    const { binding, scopes } = await checkAccess(api.conversationId, context, scope);
    const store = await options.storeForProject(binding.projectId);
    const record = await store.get(id, scope ?? defaultScope(scopes));
-   options.onEvent?.(binding, 'memory.read', { id, scope: record?.scope ?? scope ?? defaultScope(scopes), found: Boolean(record) });
+   options.onEvent?.(binding, 'memory.read', {conversationId:String(api.conversationId),taskId:String(api.taskId), id, scope: record?.scope ?? scope ?? defaultScope(scopes), found: Boolean(record) });
    return textResult(record);
   },
  });
@@ -85,7 +85,7 @@ export function createMemoryExtension(options: MemoryExtensionOptions): Extensio
      ...(supersedesKey ? { supersedesKey } : {}),
     },
    });
-   options.onEvent?.(binding, 'memory.saved', { id: stableId, scope: authorizedScope });
+   options.onEvent?.(binding, 'memory.saved', {conversationId:String(api.conversationId),taskId:String(api.taskId), id: stableId, scope: authorizedScope });
    return textResult({ id: stableId, scope: authorizedScope, saved: true });
   },
  });
@@ -105,7 +105,7 @@ export function createMemoryExtension(options: MemoryExtensionOptions): Extensio
     scope: authorizedScope,
     source: { origin: 'agent', sessionId: binding.sessionId, conversationId: String(api.conversationId), ...(binding.task ? { task: binding.task } : {}) },
    });
-   if (previous?.content !== content.trim()) options.onEvent?.(binding, 'memory.updated', { id, scope: authorizedScope });
+   if (previous?.content !== content.trim()) options.onEvent?.(binding, 'memory.updated', {conversationId:String(api.conversationId),taskId:String(api.taskId), id, scope: authorizedScope });
    return textResult({ id, scope: authorizedScope, updated: true });
   },
  });
@@ -120,7 +120,7 @@ export function createMemoryExtension(options: MemoryExtensionOptions): Extensio
    const store = await options.storeForProject(binding.projectId);
    const previous = await store.get(id, authorizedScope);
    await store.delete(id, authorizedScope);
-   if (previous) options.onEvent?.(binding, 'memory.deleted', { id, scope: authorizedScope });
+   if (previous) options.onEvent?.(binding, 'memory.deleted', {conversationId:String(api.conversationId),taskId:String(api.taskId), id, scope: authorizedScope });
    return textResult({ id, scope: authorizedScope, deleted: true });
   },
  });
@@ -157,7 +157,7 @@ export function createMemoryExtension(options: MemoryExtensionOptions): Extensio
     });
     savedIds.push(id);
    }
-   if (savedIds.length) options.onEvent?.(binding, 'memory.flushed', { ids: savedIds, scope: 'project' });
+   if (savedIds.length) options.onEvent?.(binding, 'memory.flushed', {conversationId:String(api.conversationId),taskId:String(api.taskId), ids: savedIds, scope: 'project' });
    return undefined;
   },
  });

@@ -8,6 +8,7 @@ import {Registry} from '../scientific/registry.ts';
 import {createScientificServices} from '../scientific/services.ts';
 import {readPaper} from '../scientific/literature.ts';
 import {inspectDataset,validateResult} from '../scientific/inspectors.ts';
+import {captureExecutionIdentity} from '../execution/identity.ts';
 
 test('inspection limits reject an oversized single VCF header line before accumulating it',async()=>{
  const dir=await mkdtemp(join(tmpdir(),'evopilot-header-limit-'));const path=join(dir,'oversized.vcf');
@@ -50,11 +51,22 @@ test('dataset identities and artifact input fingerprints use content hashes',asy
   const sha256=createHash('sha256').update('AAAA').digest('hex');
   const job={id:'job-review',projectId:project.id,status:'succeeded' as const,createdAt:new Date().toISOString(),logPath:'',receiptPath:'',spec:{projectId:project.id,command:'python',args:[],inputs:[input],cpus:1,idempotencyKey:'review'}};
   const artifact=await services.registerArtifact(project.id,output,job);
-  assert.deepEqual(artifact.provenance.inputs,[{path:input,sha256,identityObservedAt:'artifact_registration'}]);
+  assert.deepEqual(artifact.provenance.inputs,[]);
+  assert.equal(artifact.provenance.lineageComplete,false);
+  assert.equal(artifact.provenance.automaticReuse,false);
+  const executionIdentity=await captureExecutionIdentity(job.spec,project.workspace,project.workspace);
+  const receiptPath=join(project.workspace,'verified.receipt.json');
+  await writeFile(receiptPath,JSON.stringify({identityStatus:'verified'}));
+  await writeFile(input,'BBBB');
+  const verifiedArtifact=await services.registerArtifact(project.id,output,{...job,id:'job-verified',receiptPath,spec:{...job.spec,executionIdentity}});
+  assert.deepEqual(verifiedArtifact.provenance.inputs,[{path:input,companions:[{path:input,sizeBytes:4,sha256}]}]);
+  assert.equal(verifiedArtifact.provenance.lineageComplete,true);
   const inputDirectory=join(project.workspace,'input-directory');await mkdir(inputDirectory);
   const directoryJob={...job,id:'job-directory',spec:{...job.spec,inputs:[inputDirectory]}};
   const directoryArtifact=await services.registerArtifact(project.id,output,directoryJob);
-  assert.deepEqual(directoryArtifact.provenance.inputs,[{path:inputDirectory,identity:'not_hashed_non_file',identityObservedAt:'artifact_registration'}]);
+  assert.deepEqual(directoryArtifact.provenance.inputs,[]);
+  assert.equal(directoryArtifact.provenance.lineageComplete,false);
+  await assert.rejects(captureExecutionIdentity(directoryJob.spec,project.workspace,project.workspace),/not a regular file/);
  }finally{registry.close();await rm(dir,{recursive:true});}
 });
 

@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { availableParallelism } from 'node:os';
-import { afterEach, test } from 'node:test';
+import { afterEach, mock, test } from 'node:test';
 import { ExecutionService } from '../execution/service.ts';
 import { Registry } from '../scientific/registry.ts';
 import type { ExecutionSpec, Job } from '../contracts/index.ts';
@@ -140,8 +141,34 @@ test('cancellation stops the job process tree and writes a cancelled receipt', a
   assert.ok(childPid, 'job should report the child process before cancellation');
 
   const cancelled = await service.cancel(job.id);
-  assert.equal(cancelled.status, 'cancelled');
   const receipt = JSON.parse(await readFile(cancelled.receiptPath, 'utf8'));
-  assert.equal(receipt.status, 'cancelled');
+  assert.equal(cancelled.status, 'cancelled', JSON.stringify({ receipt, workerPid: registry.getWorkerPid(job.id), log: await service.logs(job.id) }));
+  assert.equal(receipt.status, 'cancelled', JSON.stringify({ receipt, workerPid: registry.getWorkerPid(job.id), log: await service.logs(job.id) }));
   assert.throws(() => process.kill(childPid!, 0));
+});
+
+test('receipt committed during a worker identity probe remains authoritative', async () => {
+  const dir = await tempDir();
+  const registry = new Registry(dir);
+  cleanups.push(() => registry.close());
+  const project = registry.createProject('receipt probe race');
+  const service = new ExecutionService(registry);
+  cleanups.push(() => service.close());
+  const receiptPath = path.join(dir, 'jobs', 'probe.receipt.json');
+  const { job } = registry.createJob({ projectId: project.id, command: process.execPath, args: [], cpus: 1, idempotencyKey: 'probe-race' }, { logPath: path.join(dir, 'jobs', 'probe.log'), receiptPath });
+  writeFileSync(path.join(dir, 'jobs', `${job.id}.execution.json`), JSON.stringify({ mode: 'trusted-dedicated', workspace: project.workspace, sharedReadOnlyRoots: [] }));
+  registry.setWorkerPid(job.id, process.pid, 'fixture-worker-identity');
+  const receipt = { status: 'cancelled' as const, finishedAt: new Date().toISOString(), exitCode: 1 };
+  // The worker commits while the OS probe is in progress, then exits before it returns.
+  const probe = mock.method(service as unknown as { readProcessIdentity(pid: number): string | undefined }, 'readProcessIdentity', () => {
+    writeFileSync(receiptPath, JSON.stringify(receipt));
+    registry.finishJob(job.id, receipt);
+    return undefined;
+  });
+  try {
+    assert.equal(service.get(job.id).status, 'cancelled');
+    assert.deepEqual(JSON.parse(await readFile(receiptPath, 'utf8')), receipt);
+  } finally {
+    probe.mock.restore();
+  }
 });

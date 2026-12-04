@@ -11,6 +11,7 @@ export function HelpPage() {
       <a href="#artifacts">产物与文献</a>
       <a href="#context">研究记录</a>
       <a href="#research">能力与审批</a>
+      <a href="#developer">开发者模式</a>
     </nav>
     <div className="help-content">
       <section id="access">
@@ -44,7 +45,9 @@ export function HelpPage() {
       </section>
       <section id="developer">
         <h2>开发者模式</h2>
-        <p>开发者模式显示事件轨迹和工作区技能，供检查运行过程使用。普通研究无需开启。</p>
+        <p>开发者模式提供调用树、时间轴、用量汇总及 JSON/CSV 导出；“原始事件与技能”可展开查看。普通研究无需开启。</p>
+        <p>调用树来自原生任务关系，后台子任务、审批、计算和产物通过关联边连接。Token 来自原生模型记录；工具用量不重复加入模型汇总。原生压缩只保留按模型累计的用量，因此单列为未归属用量，计入会话总量，不猜测所属请求或调用次数。费用未报告不等于免费，提供方报告也不等同于最终账单。</p>
+        <p>导出只包含身份、状态、用量、计时与资源关联，不包含完整模型输入、工具正文或密钥。失败和恢复保留原生记录，同一已提交结果不会因刷新再次统计。</p>
       </section>
     </div>
   </main>;

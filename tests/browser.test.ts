@@ -17,7 +17,9 @@ test('browser connects, creates a study, streams a real API event, and displays 
   const workspace = await mkdtemp(path.join(tmpdir(), 'evopilot-browser-'));
   await mkdir(path.join(workspace, 'data'));
   await writeFile(path.join(workspace, 'data', 'cohort.vcf'), '##fileformat=VCFv4.2\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tS1\n');
-  const dependencies = createBrowserDependencies(workspace);
+  let finishAnswer!: () => void;
+  const answerGate = new Promise<void>(resolve => { finishAnswer = resolve; });
+  const dependencies = createBrowserDependencies(workspace, answerGate);
   const api = createApp(dependencies);
   let vite: Awaited<ReturnType<typeof createViteServer>> | undefined;
   let browser: Awaited<ReturnType<typeof chromium.launch>> | undefined;
@@ -43,18 +45,36 @@ test('browser connects, creates a study, streams a real API event, and displays 
     await page.getByLabel('访问令牌').fill(token);
     await page.getByRole('button', { name: '连接工作区' }).click();
 
-    await page.getByText('还没有项目').waitFor();
+    await page.getByText('暂无项目', { exact: true }).waitFor();
     await page.locator('input[aria-label="新项目名称"]').fill('Population cohort');
     await page.getByRole('button', { name: '创建项目' }).click();
     await page.getByRole('button', { name: /Population cohort/ }).waitFor();
-    await page.getByRole('button', { name: '新建会话' }).click();
-    await page.getByPlaceholder('描述你的研究问题…').fill('Inspect cohort and run PCA');
-    await page.getByPlaceholder('描述你的研究问题…').press('Enter');
+    await page.getByRole('button', { name: '新建会话', exact: true }).first().click();
+    await page.getByLabel('研究问题', { exact: true }).fill('Inspect cohort and run PCA');
+    await page.getByLabel('研究问题', { exact: true }).press('Enter');
+    await page.getByText('PCA running.', { exact: true }).waitFor();
+    finishAnswer();
     await page.getByText('PCA completed.', { exact: true }).waitFor();
+    for (let index = 0; index < 300; index++) dependencies.registry.appendEvent('project-browser', 'session-browser', 'fixture.trace.event', { index });
 
     await page.getByRole('button', { name: '开发者模式' }).click();
     await page.getByRole('button', { name: /事件轨迹/ }).click();
-    await page.locator('.trace-event-head strong').filter({ hasText: 'chat.message' }).first().waitFor();
+    await page.getByText('300 条已记录事件', { exact: true }).waitFor();
+    const tracePanel = page.getByRole('region', { name: '统一调用轨迹' });
+    await tracePanel.getByText(/30 tokens/).waitFor();
+    const refreshed = page.waitForResponse(response => response.url().endsWith('/unified-trace') && response.ok(), { timeout: 3000 });
+    dependencies.registry.appendEvent('project-browser', 'session-browser', 'fixture.trace.finished', {});
+    await refreshed;
+    await tracePanel.getByRole('button', { name: '时间轴', exact: true }).click();
+    for (const format of ['JSON', 'CSV']) {
+      const downloaded = page.waitForEvent('download');
+      await tracePanel.getByRole('button', { name: `导出 ${format}` }).click();
+      const download = await downloaded;
+      assert.equal(download.suggestedFilename(), `trace.${format.toLowerCase()}`);
+      await download.saveAs(path.join(workspace, download.suggestedFilename()));
+    }
+    await page.getByText('原始事件与技能', { exact: true }).click();
+    await page.locator('.trace-event-head strong').filter({ hasText: 'fixture.trace.finished' }).first().waitFor();
     await page.getByRole('button', { name: /数据集/ }).click();
     await page.getByPlaceholder('data/cohort.vcf').fill('data/cohort.vcf');
     await page.getByRole('button', { name: '登记并检查' }).click();
@@ -63,8 +83,17 @@ test('browser connects, creates a study, streams a real API event, and displays 
     const screenshot = path.join(workspace, 'workspace.png');
     await page.screenshot({ path: screenshot, fullPage: true });
     assert.ok((await stat(screenshot)).size > 0);
+    await mkdir(path.resolve('work/final-ui'), { recursive: true });
+    await page.getByRole('button', { name: /事件轨迹/ }).click();
+    for (const width of [1440, 390, 320]) {
+      await page.setViewportSize({ width, height: 960 });
+      const size = await page.evaluate(() => ({ width: document.documentElement.clientWidth, scrollWidth: document.documentElement.scrollWidth }));
+      assert.ok(size.scrollWidth <= size.width, `trace page overflows at ${width}px: ${JSON.stringify(size)}`);
+      await page.screenshot({ path: path.resolve(`work/final-ui/trace-${width}.png`), fullPage: true });
+    }
     await page.close();
   } finally {
+    finishAnswer();
     await browser?.close();
     await vite?.close();
     await api.close();
@@ -107,7 +136,7 @@ async function nextPort() {
   return address.port;
 }
 
-function createBrowserDependencies(workspace: string): AppDependencies {
+function createBrowserDependencies(workspace: string, answerGate: Promise<void>): AppDependencies {
   const projects: Project[] = [];
   const sessions: Session[] = [];
   const datasets: Dataset[] = [];
@@ -176,6 +205,8 @@ function createBrowserDependencies(workspace: string): AppDependencies {
     async runAgent({ projectId, sessionId, prompt, onEvent }: { projectId: string; sessionId: string; prompt: string; onEvent?(event: { type: string; data: unknown }): void }) {
       services.emit(projectId, sessionId, 'agent.update', { stage: 'analysis', prompt });
       onEvent?.({ type: 'agent.update', data: { stage: 'analysis' } });
+      onEvent?.({ type: 'agent.partial', data: { content: 'PCA running.' } });
+      await answerGate;
       const data = { role: 'assistant', content: 'PCA completed.' };
       services.emit(projectId, sessionId, 'chat.message', data);
       onEvent?.({ type: 'chat.message', data });
@@ -187,5 +218,10 @@ function createBrowserDependencies(workspace: string): AppDependencies {
     readMemory: async () => '',
     saveMemory: async () => undefined
   };
-  return { apiToken: token, registry, services, agent };
+  return { apiToken: token, registry, services, agent, trace: {
+    jobs: () => [], approvals: () => [],
+    trace: async () => ({ version: 1, conversationId: 'conversation-browser', runs: [], links: [], spans: [
+      { id: 'entry:fixture', kind: 'model', name: 'Fixture model', status: 'succeeded', conversationId: 'conversation-browser', startedAt: 1, durationMs: 25, usage: { input: 20, output: 10, cacheRead: 0, cacheWrite: 0, totalTokens: 30, cost: null, costSource: 'unknown' } },
+    ], summary: { modelCalls: 1, toolCalls: 0, unattributedModelUsage: null, usage: { input: 20, output: 10, cacheRead: 0, cacheWrite: 0, totalTokens: 30, cost: null, costSource: 'unknown' } } }),
+  } };
 }

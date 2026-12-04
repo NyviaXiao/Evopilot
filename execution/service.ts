@@ -280,6 +280,8 @@ export class ExecutionService {
     }
     if(!workerAlive&&workerPid===undefined&&job.status==='pending'&&Date.now()-Date.parse(job.createdAt)<workerLaunchGraceMs)return job;
     if (!workerAlive) {
+      // The worker may commit its receipt and exit during the OS identity probe.
+      if (existsSync(job.receiptPath)) return this.registry.finishJob(id, readReceipt(job.receiptPath));
       let backendConfig:WorkerBackendConfig;
       try { backendConfig=this.readBackendConfig(id); }
       catch(error) {

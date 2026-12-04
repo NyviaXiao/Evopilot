@@ -1,10 +1,11 @@
 import {readFile} from 'node:fs/promises';
 import {parse} from 'yaml';
 import type {SubagentProfile} from '../agent/subagents.ts';
+import {validateModelConfiguration, type ModelConfiguration, validateEndpoint} from './model-configuration.ts';
 export interface AppConfiguration {
- model?: { provider: string; modelId: string };
+ model?: ModelConfiguration;
  execution?: { mode: 'disabled' | 'trusted-dedicated' | 'docker'; sharedReadOnlyRoots: string[]; image?: string };
- memory?: { embeddings?: { provider: 'openai'; model?: string } };
+ memory?: { embeddings?: { provider: 'openai' | 'openai-compatible'; model?: string; baseURL?: string; keyEnv?: string } };
  subagentProfiles?: SubagentProfile[];
  contextReserveTokens?: number;
  maxConcurrentSubagents?: number;
@@ -13,8 +14,18 @@ export async function loadAppConfiguration(path:string|undefined):Promise<AppCon
  if(!path)return {};
  const value=parse(await readFile(path,'utf8')) as AppConfiguration;
  if(!value||typeof value!=='object'||Array.isArray(value))throw new Error('Application configuration must be a YAML object');
- if(value.model&&(!value.model.provider||!value.model.modelId))throw new Error('Configured model requires provider and modelId');
- if(value.memory!==undefined){if(!value.memory||typeof value.memory!=='object'||Array.isArray(value.memory))throw new Error('memory must be a YAML object');const embeddings=(value.memory as AppConfiguration['memory'])?.embeddings;if(embeddings!==undefined){if(!embeddings||typeof embeddings!=='object'||Array.isArray(embeddings)||embeddings.provider!=='openai')throw new Error('memory.embeddings.provider must be openai');if(embeddings.model!==undefined&&(typeof embeddings.model!=='string'||!embeddings.model.trim()))throw new Error('memory.embeddings.model must be a non-empty string');}}
+ if(value.model!==undefined)validateModelConfiguration(value.model);
+ if(value.memory!==undefined){
+  if(!value.memory||typeof value.memory!=='object'||Array.isArray(value.memory))throw new Error('memory must be a YAML object');
+  const embeddings=value.memory.embeddings;
+  if(embeddings!==undefined){
+   if(!embeddings||typeof embeddings!=='object'||Array.isArray(embeddings)||!['openai','openai-compatible'].includes(embeddings.provider))throw new Error('memory.embeddings.provider must be openai or openai-compatible');
+   for(const key of ['model','keyEnv'] as const)if(embeddings[key]!==undefined&&(typeof embeddings[key]!=='string'||!embeddings[key]!.trim()))throw new Error(`memory.embeddings.${key} must be a non-empty string`);
+   if(embeddings.baseURL!==undefined)validateEndpoint(embeddings.baseURL);
+   if(embeddings.keyEnv!==undefined&&!/^[A-Za-z_][A-Za-z0-9_]*$/.test(embeddings.keyEnv))throw new Error('Invalid memory.embeddings.keyEnv');
+   if(embeddings.provider==='openai-compatible'&&(!embeddings.baseURL||!embeddings.keyEnv||!embeddings.model))throw new Error('Compatible embeddings require baseURL, keyEnv and model');
+  }
+ }
  if(value.execution&&(!['disabled','trusted-dedicated','docker'].includes(value.execution.mode)||!Array.isArray(value.execution.sharedReadOnlyRoots)||value.execution.sharedReadOnlyRoots.some(path=>typeof path!=='string')))throw new Error('Invalid execution mode or readonly roots');
  for(const key of ['contextReserveTokens','maxConcurrentSubagents'] as const)if(value[key]!==undefined&&(!Number.isSafeInteger(value[key])||value[key]!<1))throw new Error(`${key} must be a positive integer`);
  if(value.subagentProfiles){

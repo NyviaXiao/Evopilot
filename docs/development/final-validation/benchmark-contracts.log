@@ -1,0 +1,17 @@
+(node:44064) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 16 distinct live tasks and independent synthetic reference (5.1966ms)
+✔ scoring checks numeric values, source content, and parseable products rather than file existence (2.5857ms)
+✔ absent trace stays null and never borrows global session usage (0.8361ms)
+✔ usage selects requested runs and linked child runs exactly once, excluding tool billing and sibling tasks (0.3713ms)
+✔ default live entry is a credential-free no-network NOT RUN report in three formats (161.4634ms)
+✔ memory capability requires successful task-owned tool evidence, not a numeric claim or sibling call (0.6203ms)
+✔ resume observes native done status without resubmitting a model request (444.532ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 800.0935
